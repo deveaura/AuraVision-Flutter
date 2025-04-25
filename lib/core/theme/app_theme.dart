@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+class AppTheme {
+  static const String cairo = "Cairo";
+
+  static ThemeData _theme(Locale locale) {
+    return ThemeData(fontFamily: cairo, useMaterial3: true);
+  }
+
+  static ThemeData lightTheme(Locale locale) => _theme(locale).copyWith(
+    brightness: Brightness.light,
+    scaffoldBackgroundColor: AppColors.whiteColor,
+    colorScheme: lightColorScheme,
+  );
+
+  static final ColorScheme lightColorScheme = ColorScheme.fromSeed(
+    seedColor: AppColors.whiteColor,
+    brightness: Brightness.light,
+  ).copyWith(
+    surface: AppColors.whiteColor,
+    onSurface: AppColors.blackColor,
+    surfaceContainer: AppColors.offWhiteColor,
+    onSurfaceVariant: AppColors.blackColor,
+    primary: AppColors.yellowColor,
+    onPrimary: AppColors.whiteColor,
+    primaryContainer: AppColors.lightGreyColor,
+    onPrimaryContainer: AppColors.blackColor,
+    secondary: AppColors.darkBlueColor,
+    onSecondary: AppColors.offWhiteColor,
+    outline: AppColors.greyColor,
+  );
+
+  static ThemeData darkTheme(Locale locale) => _theme(locale).copyWith(
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: AppColors.pitchBlackColor,
+    colorScheme: darkColorScheme,
+  );
+
+  static final ColorScheme darkColorScheme = ColorScheme.fromSeed(
+    seedColor: AppColors.blackColor,
+    brightness: Brightness.dark,
+  ).copyWith(
+    surface: AppColors.blackColor,
+    onSurface: AppColors.offWhiteColor,
+    surfaceContainer: AppColors.darkGreyColor,
+    onSurfaceVariant: AppColors.offWhiteColor,
+    primary: AppColors.yellowColor,
+    onPrimary: AppColors.whiteColor,
+    primaryContainer: AppColors.nevadaColor,
+    onPrimaryContainer: AppColors.offWhiteColor,
+    secondary: AppColors.darkBlueColor,
+    onSecondary: AppColors.offWhiteColor,
+    outline: AppColors.lightGreyColor,
+  );
+}

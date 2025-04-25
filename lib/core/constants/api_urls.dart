@@ -1,0 +1,11 @@
+class ApiUrls {
+  // static const baseUrl = "http://127.0.0.1:8000";
+  static const baseApiUrl = "https://auravision.deveaura.com";
+
+  // Splash Screen
+  static const serverUp = "/api/up";
+  static const refreshToken = "/api/users/auth/refresh-token";
+
+  // Login page
+  static const login = "/api/users/auth/login";
+}

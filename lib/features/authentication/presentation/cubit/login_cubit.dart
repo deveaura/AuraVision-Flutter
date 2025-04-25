@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../../../core/constants/app_preferences.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/cubit/base/base_cubit_state.dart';
+import '../../../../shared/models/tokens_model.dart';
+import '../../../../shared/models/user_model.dart';
+import '../../data/repositories/auth_repository.dart';
+
+part 'login_state.dart';
+
+class LoginCubit extends Cubit<LoginState> {
+  LoginCubit() : super(LoginState(LoginStateType.initial));
+
+  final _repository = AuthRepository();
+  final _storage = getIt.get<FlutterSecureStorage>();
+
+  final formKey = GlobalKey<FormBuilderState>();
+  final usernameFocus = FocusNode();
+  final passwordFocus = FocusNode();
+
+  @override
+  Future<void> close() {
+    usernameFocus.dispose();
+    passwordFocus.dispose();
+    return super.close();
+  }
+
+  bool validateInput() {
+    return formKey.currentState?.saveAndValidate() ?? false;
+  }
+
+  void toggleRememberMe() {
+    emit(
+      state.copyWith(
+        type: LoginStateType.toggleRememberMe,
+        rememberMe: !state.rememberMe,
+      ),
+    );
+  }
+
+  Future<void> loginApi() async {
+    final result =
+        await _repository
+            .login(
+              username: formKey.currentState!.value[AppStrings.username],
+              password: formKey.currentState!.value[AppStrings.password],
+              rememberMe: state.rememberMe,
+            )
+            .run();
+    result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            type: LoginStateType.error,
+            message: failure.toString(),
+          ),
+        );
+      },
+      (model) async {
+        await _registerSingletons(
+          tokensModel: model.data.tokensModel,
+          userModel: model.data.userModel,
+        );
+        if (state.rememberMe) {
+          await _saveTokensInfo(model.data.tokensModel);
+          await _saveUserInfo(model.data.userModel);
+        }
+        emit(state.copyWith(type: LoginStateType.success));
+      },
+    );
+  }
+
+  Future<void> _registerSingletons({
+    required TokensModel tokensModel,
+    required UserModel userModel,
+  }) async {
+    if (!getIt.isRegistered<UserModel>()) {
+      getIt.registerSingleton(userModel);
+    }
+    if (!getIt.isRegistered<TokensModel>()) {
+      getIt.registerSingleton(tokensModel);
+    }
+  }
+
+  Future<void> _saveTokensInfo(TokensModel tokensModel) async {
+    await _storage.write(
+      key: EncryptedPreferences.tokens,
+      value: tokensModel.toJson(),
+    );
+  }
+
+  Future<void> _saveUserInfo(UserModel userModel) async {
+    await _storage.write(
+      key: EncryptedPreferences.user,
+      value: userModel.toJson(),
+    );
+  }
+}

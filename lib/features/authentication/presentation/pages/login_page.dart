@@ -1,0 +1,184 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/constants/app_routes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/widgets/app_toast.dart';
+import '../../../../shared/widgets/custom_material_button.dart';
+import '../../../../shared/widgets/custom_text_form_field.dart';
+import '../../authentication.dart';
+
+class LoginPage extends StatelessWidget {
+  const LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              60.verticalSpace,
+              Image.asset(AppAssets.raster.appLogo, height: 135.h),
+              30.verticalSpace,
+              Text(
+                AppStrings.login,
+                textAlign: TextAlign.center,
+                style: AppStyles.f23w700.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ).tr(),
+              70.verticalSpace,
+              _buildFormBuilder(context),
+              18.verticalSpace,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [_buildRememberMeButton(context)],
+              ),
+              50.verticalSpace,
+              _loginButton(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRememberMeButton(BuildContext context) {
+    final cubit = BlocProvider.of<LoginCubit>(context);
+    return TextButton(
+      onPressed: () => cubit.toggleRememberMe(),
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 10.sp, vertical: 5.sp),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            AppStrings.rememberMe,
+            style: AppStyles.f18w400.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ).tr(),
+          BlocBuilder<LoginCubit, LoginState>(
+            buildWhen:
+                (_, current) => current.type == LoginStateType.toggleRememberMe,
+            builder: (context, state) {
+              return Checkbox(
+                value: state.rememberMe,
+                onChanged: (_) => cubit.toggleRememberMe(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormBuilder(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: FormBuilder(
+        key: context.read<LoginCubit>().formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _usernameField(context),
+            40.verticalSpace,
+            _passwordField(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _usernameField(BuildContext context) {
+    final cubit = BlocProvider.of<LoginCubit>(context);
+    return CustomTextFormField(
+      label: AppStrings.username,
+      prefixIcon: AppAssets.scalable.person,
+      focusNode: cubit.usernameFocus,
+      validator: FormBuilderValidators.required(
+        errorText: AppStrings.errorEmpty.tr(),
+      ),
+      keyboardType: TextInputType.name,
+      onSubmitted: (_) {
+        FocusScope.of(context).requestFocus(cubit.passwordFocus);
+      },
+    );
+  }
+
+  Widget _passwordField(BuildContext context) {
+    final cubit = BlocProvider.of<LoginCubit>(context);
+    return CustomTextFormField(
+      label: AppStrings.password,
+      prefixIcon: AppAssets.scalable.lock,
+      focusNode: cubit.passwordFocus,
+      validator: FormBuilderValidators.required(
+        errorText: AppStrings.errorEmpty.tr(),
+      ),
+      obscureText: true,
+      onSubmitted: (_) => _loginPressed(context),
+    );
+  }
+
+  Widget _loginButton() {
+    return BlocConsumer<LoginCubit, LoginState>(
+      buildWhen:
+          (_, current) => current.isAnyOf([
+            (state) => state.type == LoginStateType.sendingRequest,
+            (state) => state.type == LoginStateType.success,
+            (state) => state.type == LoginStateType.error,
+          ]),
+
+      builder: (context, state) {
+        return CustomMaterialButton(
+          onPressed: () async => await _loginPressed(context),
+          height: 52,
+          padding: EdgeInsets.symmetric(horizontal: 70.sp),
+          borderRadius: 20.r,
+          fillColor: Theme.of(context).colorScheme.onSurface,
+          label: AppStrings.login,
+          labelStyle: AppStyles.f23w700.copyWith(
+            color: Theme.of(context).colorScheme.surface,
+          ),
+          isLoading: (state.type == LoginStateType.sendingRequest),
+        );
+      },
+      listenWhen:
+          (_, current) => current.isAnyOf([
+            (state) => state.type == LoginStateType.error,
+            (state) => state.type == LoginStateType.success,
+          ]),
+      // (_, current) => current is LoginError || current is LoginSuccess,
+      listener: (context, state) {
+        if (state.type == LoginStateType.success) {
+          context.goNamed(AppRoutes.home);
+        } else if (state.type == LoginStateType.error) {
+          AppToast.show(
+            context: context,
+            type: AppToastType.error,
+            description: state.message ?? '',
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> _loginPressed(BuildContext context) async {
+    final cubit = BlocProvider.of<LoginCubit>(context);
+    var isSuccess = cubit.validateInput();
+    if (isSuccess) await cubit.loginApi();
+  }
+}

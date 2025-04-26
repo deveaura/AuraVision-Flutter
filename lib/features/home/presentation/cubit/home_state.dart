@@ -2,25 +2,30 @@ part of 'home_cubit.dart';
 
 @immutable
 sealed class HomeState extends BaseCubitState {
-  final int selectedIndex;
-  final bool hasMoreData;
+  final int selectedPage;
 
-  const HomeState({this.selectedIndex = -1, this.hasMoreData = false});
+  const HomeState({this.selectedPage = 0});
 
   HomeState copyWith();
 
   @override
-  List<Object?> get props => [selectedIndex, hasMoreData];
+  List<Object?> get props => [selectedPage];
 }
 
 final class HomeInitial extends HomeState {
-  const HomeInitial({super.selectedIndex, super.hasMoreData});
+  const HomeInitial();
 
   @override
-  HomeState copyWith({int? selectedIndex, bool? hasMoreData}) {
-    return HomeInitial(
-      selectedIndex: selectedIndex ?? this.selectedIndex,
-      hasMoreData: hasMoreData ?? this.hasMoreData,
-    );
+  HomeState copyWith() {
+    return HomeInitial();
+  }
+}
+
+final class PageChanged extends HomeState {
+  const PageChanged({super.selectedPage});
+
+  @override
+  HomeState copyWith({int? selectedPage}) {
+    return PageChanged(selectedPage: selectedPage ?? this.selectedPage);
   }
 }

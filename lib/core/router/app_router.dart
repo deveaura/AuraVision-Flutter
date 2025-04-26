@@ -9,7 +9,7 @@ import '../utilities/transition_factory.dart';
 
 class AppRouter {
   static final goRouter = GoRouter(
-    initialLocation: '/${AppRoutes.splashScreen}',
+    initialLocation: '/',
     routes: <RouteBase>[
       GoRoute(
         path: '/${AppRoutes.splashScreen}',

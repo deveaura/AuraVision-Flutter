@@ -48,14 +48,18 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             actionButtonText: AppStrings.retry,
             onActionButtonPressed: () {
               context.pop();
-              cubit.checkConnectivity();
+              cubit.checkServerConnection();
             },
           );
         } else if (state is ServerConnected) {
           cubit.checkAuthorizationStatus(serverTimestamp: state.timestamp);
-        } else if (state is RefreshToken) {
-          cubit.refreshTokensApi();
-        } else if (state is RefreshTokenFailed) {
+        } else if (state is LoginRequired) {
+          context.goNamed(AppRoutes.login);
+        } else if (state is TokenRefreshRequired) {
+          cubit.refreshTokensApi(
+            currentRefreshToken: state.currentRefreshToken,
+          );
+        } else if (state is TokenRefreshFailed) {
           ErrorDialog.show(
             context,
             title: AppStrings.errorOccurred,
@@ -65,8 +69,6 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
               context.goNamed(AppRoutes.login);
             },
           );
-        } else if (state is LoginRequired) {
-          context.goNamed(AppRoutes.login);
         } else if (state is FormatError) {
           ErrorDialog.show(
             context,
@@ -77,7 +79,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
               closeApp();
             },
           );
-        } else if (state is TokensValid) {
+        } else if (state is AuthorizationGranted) {
           context.goNamed(AppRoutes.home);
         }
       },

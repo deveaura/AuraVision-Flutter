@@ -4,8 +4,11 @@ import '../models/refresh_token_model.dart';
 import '../models/server_up_model.dart';
 
 class SplashDatasource {
-  Future<RefreshTokenModel> refreshTokens() async {
-    final result = await ApiService.get(url: ApiUrls.refreshToken);
+  Future<RefreshTokenModel> refreshTokens(String currentRefreshToken) async {
+    final result = await ApiService.post(
+      url: ApiUrls.refreshToken,
+      authToken: currentRefreshToken,
+    );
     return RefreshTokenModel.fromMap(result.data);
   }
 

@@ -40,13 +40,16 @@ class LoginModel {
 }
 
 class Data {
-  final UserModel userModel;
+  final ChannelsCredentialsModel channelsModel;
   final TokensModel tokensModel;
 
-  Data({required this.userModel, required this.tokensModel});
+  Data({required this.channelsModel, required this.tokensModel});
 
-  Data copyWith({UserModel? userModel, TokensModel? tokensModel}) => Data(
-    userModel: userModel ?? this.userModel,
+  Data copyWith({
+    ChannelsCredentialsModel? channelsModel,
+    TokensModel? tokensModel,
+  }) => Data(
+    channelsModel: channelsModel ?? this.channelsModel,
     tokensModel: tokensModel ?? this.tokensModel,
   );
 
@@ -55,12 +58,12 @@ class Data {
   String toJson() => json.encode(toMap());
 
   factory Data.fromMap(Map<String, dynamic> json) => Data(
-    userModel: UserModel.fromMap(json),
+    channelsModel: ChannelsCredentialsModel.fromMap(json),
     tokensModel: TokensModel.fromMap(json),
   );
 
   Map<String, dynamic> toMap() => {
-    ...userModel.toMap(),
+    ...channelsModel.toMap(),
     ...tokensModel.toMap(),
   };
 }

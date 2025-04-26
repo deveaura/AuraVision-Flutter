@@ -8,6 +8,13 @@ class AppStrings {
   static const password = "كلمة السر";
   static const rememberMe = "تذكرني";
 
+  // Home related strings
+  static const auraVision = "AuraVision";
+  static const myAccount = "حسابي";
+  static const records = "سجلات";
+  static const cameras = "كاميرات";
+  static const violations = "مخالفات";
+
   // Error & Status strings
   static const success = "تمت العملية";
   static const errorOccurred = "حدث خطأ!";

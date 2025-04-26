@@ -64,11 +64,11 @@ class LoginCubit extends Cubit<LoginState> {
       (model) async {
         await _registerSingletons(
           tokensModel: model.data.tokensModel,
-          userModel: model.data.userModel,
+          channelsModel: model.data.channelsModel,
         );
         if (state.rememberMe) {
           await _saveTokensInfo(model.data.tokensModel);
-          await _saveUserInfo(model.data.userModel);
+          await _saveChannelsCredentials(model.data.channelsModel);
         }
         emit(state.copyWith(type: LoginStateType.success));
       },
@@ -77,10 +77,10 @@ class LoginCubit extends Cubit<LoginState> {
 
   Future<void> _registerSingletons({
     required TokensModel tokensModel,
-    required UserModel userModel,
+    required ChannelsCredentialsModel channelsModel,
   }) async {
-    if (!getIt.isRegistered<UserModel>()) {
-      getIt.registerSingleton(userModel);
+    if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
+      getIt.registerSingleton(channelsModel);
     }
     if (!getIt.isRegistered<TokensModel>()) {
       getIt.registerSingleton(tokensModel);
@@ -94,9 +94,11 @@ class LoginCubit extends Cubit<LoginState> {
     );
   }
 
-  Future<void> _saveUserInfo(UserModel userModel) async {
+  Future<void> _saveChannelsCredentials(
+    ChannelsCredentialsModel userModel,
+  ) async {
     await _storage.write(
-      key: EncryptedPreferences.user,
+      key: EncryptedPreferences.pusher,
       value: userModel.toJson(),
     );
   }

@@ -4,6 +4,7 @@ import 'app_colors.dart';
 
 class AppTheme {
   static const String cairo = "Cairo";
+  static const String candal = "Candal";
 
   static ThemeData _theme(Locale locale) {
     return ThemeData(fontFamily: cairo, useMaterial3: true);
@@ -27,14 +28,12 @@ class AppTheme {
     onPrimary: AppColors.whiteColor,
     primaryContainer: AppColors.lightGreyColor,
     onPrimaryContainer: AppColors.blackColor,
-    secondary: AppColors.darkBlueColor,
-    onSecondary: AppColors.offWhiteColor,
-    outline: AppColors.greyColor,
+    outline: AppColors.lightGreyColor,
   );
 
   static ThemeData darkTheme(Locale locale) => _theme(locale).copyWith(
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: AppColors.pitchBlackColor,
+    scaffoldBackgroundColor: AppColors.blackColor,
     colorScheme: darkColorScheme,
   );
 
@@ -50,7 +49,6 @@ class AppTheme {
     onPrimary: AppColors.whiteColor,
     primaryContainer: AppColors.nevadaColor,
     onPrimaryContainer: AppColors.offWhiteColor,
-    secondary: AppColors.darkBlueColor,
     onSecondary: AppColors.offWhiteColor,
     outline: AppColors.lightGreyColor,
   );

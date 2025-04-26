@@ -1,45 +1,34 @@
 import 'dart:convert';
 
-class UserModel {
+class ChannelsCredentialsModel {
   final int userId;
-  final String role;
   final int campusAreaId;
-  final String platform;
 
-  UserModel({
-    required this.userId,
-    required this.role,
-    required this.campusAreaId,
-    required this.platform,
-  });
+  ChannelsCredentialsModel({required this.userId, required this.campusAreaId});
 
-  UserModel copyWith({
-    int? userId,
-    String? role,
-    int? campusAreaId,
-    String? platform,
-  }) => UserModel(
-    userId: userId ?? this.userId,
-    role: role ?? this.role,
-    campusAreaId: campusAreaId ?? this.campusAreaId,
-    platform: platform ?? this.platform,
-  );
+  ChannelsCredentialsModel copyWith({int? userId, int? campusAreaId}) =>
+      ChannelsCredentialsModel(
+        userId: userId ?? this.userId,
+        campusAreaId: campusAreaId ?? this.campusAreaId,
+      );
 
-  factory UserModel.fromJson(String str) => UserModel.fromMap(json.decode(str));
+  factory ChannelsCredentialsModel.fromJson(String str) =>
+      ChannelsCredentialsModel.fromMap(json.decode(str));
 
   String toJson() => json.encode(toMap());
 
-  factory UserModel.fromMap(Map<String, dynamic> json) => UserModel(
-    userId: json["user_id"],
-    role: json["role"],
-    campusAreaId: json["campus_area_id"],
-    platform: json["platform"],
-  );
+  factory ChannelsCredentialsModel.fromMap(Map<String, dynamic> json) =>
+      ChannelsCredentialsModel(
+        userId: json["user_id"],
+        campusAreaId: json["campus_area_id"],
+      );
 
   Map<String, dynamic> toMap() => {
     "user_id": userId,
-    "role": role,
     "campus_area_id": campusAreaId,
-    "platform": platform,
   };
+  // TODO
+  /* private-campusArea.{campus_area_id}//subscribe private pusher channel in the home
+private-user.{user_id}// subscribe private pusher in the personal notification
+campusArea.{campus_area_id}//firebase topic */
 }

@@ -53,10 +53,10 @@ class SplashCubit extends Cubit<SplashState> {
     final isTokensDataSaved = await _storage.containsKey(
       key: EncryptedPreferences.tokens,
     );
-    final isUserDataSaved = await _storage.containsKey(
-      key: EncryptedPreferences.user,
+    final isPusherDataSaved = await _storage.containsKey(
+      key: EncryptedPreferences.pusher,
     );
-    if (!isTokensDataSaved || !isUserDataSaved) {
+    if (!isTokensDataSaved || !isPusherDataSaved) {
       emit(LoginRequired());
       return;
     }
@@ -66,66 +66,105 @@ class SplashCubit extends Cubit<SplashState> {
     );
 
     // Check if access token didn't expire
-    try {
-      final expiryDate = tokensModel.accessTokenExpiresAt;
-      final isExpired = expiryDate.isBefore(serverTimestamp);
-      if (isExpired) throw Exception("Access Token Expired");
-    } on FormatException catch (e) {
-      debugPrint('checkAuthorizationStatus: $e');
-      emit(FormatError(e.toString()));
-      return;
-    } catch (_) {
-      emit(RefreshToken());
+    final isAccessExpired = _checkIsAccessTokenExpired(
+      tokensModel,
+      serverTimestamp,
+    );
+
+    if (!isAccessExpired) {
+      emit(AuthorizationGranted());
       return;
     }
 
-    // Check if refresh token didn't expire
-    try {
-      final expiryDate = tokensModel.refreshTokenExpiresAt;
-      final isExpired = expiryDate?.isBefore(serverTimestamp) ?? true;
-      if (isExpired) throw Exception("Refresh Token Expired");
-    } on FormatException catch (e) {
-      emit(FormatError(e.toString()));
-      return;
-    } catch (_) {
+    // Check if refresh token exists
+    final doesRefreshTokenDataExist =
+        (tokensModel.refreshToken != null &&
+            tokensModel.refreshTokenExpiresAt != null);
+
+    if (!doesRefreshTokenDataExist) {
       emit(LoginRequired());
       return;
     }
 
-    // Register TokensModel and UserModel singletons for quick access to its data
-    final userModel = UserModel.fromJson(
-      (await _storage.read(key: EncryptedPreferences.user))!,
+    // Check if refresh token didn't expire
+    final isRefreshExpired = _checkIsRefreshTokenExpired(
+      tokensModel,
+      serverTimestamp,
     );
-    await _registerSingletons(tokensModel, userModel);
 
-    emit(TokensValid());
+    if (isRefreshExpired) {
+      emit(LoginRequired());
+    } else {
+      emit(
+        TokenRefreshRequired(currentRefreshToken: tokensModel.refreshToken!),
+      );
+    }
   }
 
-  Future<void> _registerSingletons(
+  bool _checkIsAccessTokenExpired(
     TokensModel tokensModel,
-    UserModel userModel,
-  ) async {
-    if (!getIt.isRegistered<UserModel>()) {
-      getIt.registerSingleton(userModel);
+    DateTime serverTimestamp,
+  ) {
+    bool isExpired = true;
+    try {
+      isExpired = tokensModel.accessTokenExpiresAt.isBefore(serverTimestamp);
+    } on FormatException catch (e) {
+      debugPrint('checkAuthorizationStatus: $e');
+      emit(FormatError(e.toString()));
     }
+    return isExpired;
+  }
+
+  bool _checkIsRefreshTokenExpired(
+    TokensModel tokensModel,
+    DateTime serverTimestamp,
+  ) {
+    bool isExpired = true;
+    try {
+      isExpired = tokensModel.refreshTokenExpiresAt!.isBefore(serverTimestamp);
+    } on FormatException catch (e) {
+      debugPrint('checkAuthorizationStatus: $e');
+      emit(FormatError(e.toString()));
+    }
+    return isExpired;
+  }
+
+  Future<void> refreshTokensApi({required String currentRefreshToken}) async {
+    final result =
+        await _repository
+            .refreshTokens(currentRefreshToken: currentRefreshToken)
+            .run();
+    result.fold(
+      (failure) {
+        emit(TokenRefreshFailed(failure.toString()));
+      },
+      (model) async {
+        await _registerSingletons(model.data);
+        emit(AuthorizationGranted());
+      },
+    );
+  }
+
+  /// Register TokensModel and UserModel singletons for quick access to its data
+  /// and store values on `flutter_secure_storage`.
+  Future<void> _registerSingletons(TokensModel tokensModel) async {
+    // Store newly fetch tokens data and register a singleton from them
+    await _storage.write(
+      key: EncryptedPreferences.tokens,
+      value: tokensModel.toJson(),
+    );
+
     if (!getIt.isRegistered<TokensModel>()) {
       getIt.registerSingleton(tokensModel);
     }
-  }
 
-  Future<void> refreshTokensApi() async {
-    final result = await _repository.refreshTokens().run();
-    result.fold(
-      (failure) {
-        emit(RefreshTokenFailed(failure.toString()));
-      },
-      (model) async {
-        await _storage.write(
-          key: EncryptedPreferences.tokens,
-          value: model.data.toJson(),
-        );
-        emit(state);
-      },
+    // Fetch stored channels info and register a singleton from them
+    final channelsModel = ChannelsCredentialsModel.fromJson(
+      (await _storage.read(key: EncryptedPreferences.pusher))!,
     );
+
+    if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
+      getIt.registerSingleton(channelsModel);
+    }
   }
 }

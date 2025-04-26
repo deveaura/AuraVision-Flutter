@@ -23,23 +23,36 @@ final class ServerConnected extends SplashState {
   List<Object> get props => [timestamp, ...super.props];
 }
 
-final class TokensValid extends SplashState {}
+final class TokenRefreshRequired extends SplashState {
+  final String currentRefreshToken;
 
-/// Token is expired or non-existent
-final class TokensExpired extends SplashState {}
+  TokenRefreshRequired({required this.currentRefreshToken});
 
-final class RefreshToken extends SplashState {}
+  @override
+  List<Object> get props => [currentRefreshToken, ...super.props];
+}
 
-final class RefreshTokenFailed extends SplashState {
+final class AuthorizationGranted extends SplashState {}
+
+final class LoginRequired extends SplashState {}
+
+final class TokensRefreshed extends SplashState {
+  final TokensModel tokensModel;
+
+  TokensRefreshed(this.tokensModel);
+
+  @override
+  List<Object> get props => [tokensModel, ...super.props];
+}
+
+final class TokenRefreshFailed extends SplashState {
   final String message;
 
-  RefreshTokenFailed(this.message);
+  TokenRefreshFailed(this.message);
 
   @override
   List<Object> get props => [message, ...super.props];
 }
-
-final class LoginRequired extends SplashState {}
 
 final class FormatError extends SplashState {
   final String message;

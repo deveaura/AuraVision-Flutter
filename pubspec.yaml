@@ -63,3 +63,6 @@ flutter:
     - family: Cairo
       fonts:
         - asset: assets\fonts\Cairo-VariableFont_slnt,wght.ttf
+    - family: Candal
+      fonts:
+        - asset: assets\fonts\Candal-Regular.ttf

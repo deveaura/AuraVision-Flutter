@@ -7,4 +7,10 @@ part 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit() : super(const HomeInitial());
+
+  final pageController = PageController();
+
+  void triggerPageChangeState(int newIndex) {
+    emit(PageChanged(selectedPage: newIndex));
+  }
 }

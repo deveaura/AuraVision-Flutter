@@ -1,10 +1,53 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_styles.dart';
+import '../../../../shared/widgets/loading_dialog.dart';
+import '../cubit/violations_cubit.dart';
+import '../widgets/violation_list_item.dart';
 
 class ViolationsPage extends StatelessWidget {
   const ViolationsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text("Violations"));
+    return BlocBuilder<ViolationsCubit, ViolationsState>(
+      builder: (context, state) {
+        if (state.status == ViolationsStatus.loading) {
+          return LoadingDialog();
+        } else if (state.status == ViolationsStatus.loaded &&
+            state.violations.isNotEmpty) {
+          return ListView.builder(
+            itemCount: state.violations.length,
+            itemBuilder: (context, index) {
+              return ViolationListItem(violation: state.violations[index]);
+            },
+          );
+        } else if (state.status == ViolationsStatus.loaded &&
+            state.violations.isEmpty) {
+          return Center(
+            child:
+                Text(
+                  AppStrings.nothingToShow,
+                  style: AppStyles.f20w400.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ).tr(),
+          );
+        } else {
+          return Center(
+            child:
+                Text(
+                  AppStrings.somethingWentWrong,
+                  style: AppStyles.f20w400.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ).tr(),
+          );
+        }
+      },
+    );
   }
 }

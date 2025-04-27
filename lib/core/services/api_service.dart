@@ -80,10 +80,7 @@ class ApiService {
     Options? options,
     String? authToken,
   }) async {
-    if (data != null && data is FormData) {
-      data.fields.add(const MapEntry('_method', 'PUT'));
-    }
-    return await _dio.post(
+    return await _dio.put(
       url,
       queryParameters: queryParameters,
       options:

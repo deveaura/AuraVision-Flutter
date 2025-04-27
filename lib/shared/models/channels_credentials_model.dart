@@ -27,8 +27,4 @@ class ChannelsCredentialsModel {
     "user_id": userId,
     "campus_area_id": campusAreaId,
   };
-  // TODO
-  /* private-campusArea.{campus_area_id}//subscribe private pusher channel in the home
-private-user.{user_id}// subscribe private pusher in the personal notification
-campusArea.{campus_area_id}//firebase topic */
 }

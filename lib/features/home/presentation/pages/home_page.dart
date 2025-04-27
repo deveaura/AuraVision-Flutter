@@ -1,7 +1,11 @@
 import 'package:auravision/features/profile/presentation/pages/profile_page.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -11,52 +15,87 @@ import '../cubit/home_cubit.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_navigation_bar.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<HomeCubit>().connectToBroadcasts();
+  }
 
   @override
   Widget build(BuildContext context) {
     final cubit = BlocProvider.of<HomeCubit>(context);
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            CustomAppBar(),
-            Expanded(
-              child: PageView(
-                controller: cubit.pageController,
-                onPageChanged: (newIndex) {
-                  cubit.triggerPageChangeState(newIndex);
-                },
+        child: BlocBuilder<HomeCubit, HomeState>(
+          buildWhen:
+              (_, current) => current.isAnyOf([
+                (state) => state.status == HomeStatus.connecting,
+                (state) => state.status == HomeStatus.connected,
+                (state) => state.status == HomeStatus.error,
+              ]),
+          builder: (context, state) {
+            if (state.status == HomeStatus.connecting) {
+              return LoadingDialog();
+            } else if (state.status == HomeStatus.connected) {
+              return Column(
                 children: [
-                  ViolationsPage(),
-                  CamerasPage(),
-                  RecordsPage(),
-                  ProfilePage(),
+                  CustomAppBar(),
+                  Expanded(
+                    child: PageView(
+                      controller: cubit.pageController,
+                      onPageChanged: (newIndex) {
+                        cubit.changePage(newIndex);
+                      },
+                      children: [
+                        ViolationsPage(),
+                        CamerasPage(),
+                        RecordsPage(),
+                        ProfilePage(),
+                      ],
+                    ),
+                  ),
+                  CustomNavigationBar(
+                    items: [
+                      CustomNavigationItem(
+                        title: AppStrings.violations,
+                        asset: AppAssets.scalable.banned,
+                      ),
+                      CustomNavigationItem(
+                        title: AppStrings.cameras,
+                        asset: AppAssets.scalable.surveillanceCamera,
+                      ),
+                      CustomNavigationItem(
+                        title: AppStrings.records,
+                        asset: AppAssets.scalable.tasks,
+                      ),
+                      CustomNavigationItem(
+                        title: AppStrings.myAccount,
+                        asset: AppAssets.scalable.person,
+                      ),
+                    ],
+                  ),
                 ],
-              ),
-            ),
-            CustomNavigationBar(
-              items: [
-                CustomNavigationItem(
-                  title: AppStrings.violations,
-                  asset: AppAssets.scalable.banned,
-                ),
-                CustomNavigationItem(
-                  title: AppStrings.cameras,
-                  asset: AppAssets.scalable.surveillanceCamera,
-                ),
-                CustomNavigationItem(
-                  title: AppStrings.records,
-                  asset: AppAssets.scalable.tasks,
-                ),
-                CustomNavigationItem(
-                  title: AppStrings.myAccount,
-                  asset: AppAssets.scalable.person,
-                ),
-              ],
-            ),
-          ],
+              );
+            } else {
+              return Center(
+                child:
+                    Text(
+                      AppStrings.somethingWentWrong,
+                      style: AppStyles.f20w400.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ).tr(),
+              );
+            }
+          },
         ),
       ),
     );

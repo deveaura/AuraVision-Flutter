@@ -15,6 +15,10 @@ class AppStrings {
   static const cameras = "كاميرات";
   static const violations = "مخالفات";
 
+  // Violations page
+  static const violationType = "نوع المخالفة";
+  static const priority = "الأولوية";
+
   // Error & Status strings
   static const success = "تمت العملية";
   static const errorOccurred = "حدث خطأ!";

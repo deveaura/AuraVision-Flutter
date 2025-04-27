@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../../../shared/models/tokens_model.dart';
-import '../../../../shared/models/user_model.dart';
+import '../../../../shared/models/channels_credentials_model.dart';
 
 class LoginModel {
   final bool success;

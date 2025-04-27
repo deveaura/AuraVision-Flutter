@@ -30,7 +30,7 @@ class _NavigationBarItem extends StatelessWidget {
       shape: StadiumBorder(),
       padding: EdgeInsets.zero,
       child: BlocBuilder<HomeCubit, HomeState>(
-        buildWhen: (_, current) => current is PageChanged,
+        buildWhen: (_, current) => current.status == HomeStatus.pageChanged,
         builder: (context, state) {
           return AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
@@ -58,8 +58,8 @@ class _NavigationBarItem extends StatelessWidget {
                             borderRadius: BorderRadius.circular(30.r),
                             boxShadow: [
                               BoxShadow(
-                                offset: Offset(0, 4),
-                                blurRadius: 4,
+                                offset: Offset(0, 4.h),
+                                blurRadius: 4.r,
                                 color: Theme.of(
                                   context,
                                 ).colorScheme.onSurface.withValues(alpha: 0.25),

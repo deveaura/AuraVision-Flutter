@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -93,7 +94,7 @@ Future<void> _showNotification(RemoteMessage message) async {
 class NotificationsService {
   NotificationsService();
   static final instance = NotificationsService();
-  final _messaging = FirebaseMessaging.instance;
+  final messaging = FirebaseMessaging.instance;
   String fcmToken = "";
 
   static Future<NotificationsService> init() async {
@@ -110,22 +111,21 @@ class NotificationsService {
     await instance._setupMessageHandlers();
 
     // Get the FCM token
-    final token = await instance._messaging.getToken();
+    final token = await instance.messaging.getToken();
 
     // Subscribe to a topic channel
     if (token == null) {
-      debugPrint("FCM Token is NULL");
+      debugPrint("ERROR: FCM Token is null");
     } else {
       instance.fcmToken = token;
-      debugPrint("FCM Token: $token");
-      await instance._messaging.subscribeToTopic("visitors");
+      if (kDebugMode) debugPrint("FCM Token: $token");
     }
 
     return instance;
   }
 
   Future<void> _requestPermission() async {
-    final settings = await _messaging.requestPermission();
+    final settings = await messaging.requestPermission();
     debugPrint('Permission status: ${settings.authorizationStatus}');
   }
 
@@ -139,7 +139,7 @@ class NotificationsService {
     FirebaseMessaging.onMessageOpenedApp.listen(_handleBackgroundMessage);
 
     // opened app
-    final initialMessage = await _messaging.getInitialMessage();
+    final initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
       _handleBackgroundMessage(initialMessage);
     }

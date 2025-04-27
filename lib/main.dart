@@ -13,6 +13,7 @@ import 'core/constants/api_urls.dart';
 import 'core/constants/app_locals.dart';
 import 'core/constants/app_preferences.dart';
 import 'core/services/notifications_service.dart';
+import 'core/services/pusher_service.dart';
 import 'core/utilities/globals.dart';
 import 'firebase_options.dart';
 import 'shared/cubit/theme/theme_cubit.dart';
@@ -44,7 +45,7 @@ Future<void> initSingletons() async {
     );
   }
   if (!getIt.isRegistered<SharedPreferencesWithCache>()) {
-    getIt.registerSingleton<SharedPreferencesWithCache>(
+    getIt.registerSingleton(
       await SharedPreferencesWithCache.create(
         cacheOptions: SharedPreferencesWithCacheOptions(
           allowList: AppPreferences.allowedList.toSet(),
@@ -53,15 +54,16 @@ Future<void> initSingletons() async {
     );
   }
   if (!getIt.isRegistered<NotificationsService>()) {
-    getIt.registerSingletonAsync<NotificationsService>(
-      () async => await NotificationsService.init(),
-    );
+    getIt.registerSingletonAsync(() async => await NotificationsService.init());
+  }
+  if (!getIt.isRegistered<PusherService>()) {
+    getIt.registerSingletonAsync(() async => await PusherService.init());
   }
   if (!getIt.isRegistered<ThemeCubit>()) {
-    getIt.registerSingleton<ThemeCubit>(await ThemeCubit.init());
+    getIt.registerSingleton(await ThemeCubit.init());
   }
   if (!getIt.isRegistered<Dio>()) {
-    getIt.registerSingleton<Dio>(_newDioInstance());
+    getIt.registerSingleton(_newDioInstance());
   }
 }
 

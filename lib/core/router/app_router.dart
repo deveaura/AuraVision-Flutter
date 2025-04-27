@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 import '../../features/authentication/authentication.dart';
 import '../../features/home/home.dart';
 import '../../features/splash_screen/splash_screen.dart';
+import '../../features/violations/violations.dart';
 import '../constants/app_routes.dart';
 import '../utilities/transition_factory.dart';
 
 class AppRouter {
   static final goRouter = GoRouter(
-    initialLocation: '/',
+    initialLocation: '/${AppRoutes.splashScreen}',
     routes: <RouteBase>[
       GoRoute(
         path: '/${AppRoutes.splashScreen}',
@@ -35,8 +36,11 @@ class AppRouter {
         path: '/',
         name: AppRoutes.home,
         pageBuilder: TransitionFactory.fadingPageBuilder(
-          child: BlocProvider(
-            create: (context) => HomeCubit(),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (context) => HomeCubit()),
+              BlocProvider(create: (context) => ViolationsCubit()),
+            ],
             child: const HomePage(),
           ),
         ),

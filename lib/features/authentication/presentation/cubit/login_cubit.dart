@@ -5,10 +5,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/services/notifications_service.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/cubit/base/base_cubit_state.dart';
 import '../../../../shared/models/tokens_model.dart';
-import '../../../../shared/models/user_model.dart';
+import '../../../../shared/models/channels_credentials_model.dart';
 import '../../data/repositories/auth_repository.dart';
 
 part 'login_state.dart';
@@ -70,7 +71,7 @@ class LoginCubit extends Cubit<LoginState> {
           await _saveTokensInfo(model.data.tokensModel);
           await _saveChannelsCredentials(model.data.channelsModel);
         }
-        emit(state.copyWith(type: LoginStateType.success));
+        emit(state.copyWith(type: LoginStateType.loginSuccess));
       },
     );
   }
@@ -100,6 +101,27 @@ class LoginCubit extends Cubit<LoginState> {
     await _storage.write(
       key: EncryptedPreferences.pusher,
       value: userModel.toJson(),
+    );
+  }
+
+  Future<void> sendFcmTokenApi() async {
+    emit(state.copyWith(type: LoginStateType.sendingFcmToken));
+    final result =
+        await _repository
+            .sendFcmToken(fcmToken: NotificationsService.instance.fcmToken)
+            .run();
+    result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            type: LoginStateType.error,
+            message: failure.toString(),
+          ),
+        );
+      },
+      (_) {
+        emit(state.copyWith(type: LoginStateType.fcmTokenSent));
+      },
     );
   }
 }

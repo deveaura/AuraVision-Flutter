@@ -9,7 +9,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/models/tokens_model.dart';
-import '../../../../shared/models/user_model.dart';
+import '../../../../shared/models/channels_credentials_model.dart';
 import '../../data/repositories/splash_repository.dart';
 
 part 'splash_state.dart';
@@ -72,6 +72,7 @@ class SplashCubit extends Cubit<SplashState> {
     );
 
     if (!isAccessExpired) {
+      await _registerSingletons(tokensModel);
       emit(AuthorizationGranted());
       return;
     }

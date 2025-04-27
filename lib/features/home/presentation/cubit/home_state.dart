@@ -1,31 +1,30 @@
 part of 'home_cubit.dart';
 
-@immutable
-sealed class HomeState extends BaseCubitState {
+enum HomeStatus { initial, pageChanged, connecting, connected, error }
+
+final class HomeState extends Equatable {
+  final HomeStatus status;
   final int selectedPage;
+  final String? errorMessage;
 
-  const HomeState({this.selectedPage = 0});
+  const HomeState({
+    this.status = HomeStatus.initial,
+    this.selectedPage = 0,
+    this.errorMessage,
+  });
 
-  HomeState copyWith();
-
-  @override
-  List<Object?> get props => [selectedPage];
-}
-
-final class HomeInitial extends HomeState {
-  const HomeInitial();
-
-  @override
-  HomeState copyWith() {
-    return HomeInitial();
+  HomeState copyWith({
+    HomeStatus? status,
+    int? selectedPage,
+    String? errorMessage,
+  }) {
+    return HomeState(
+      status: status ?? this.status,
+      selectedPage: selectedPage ?? this.selectedPage,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
   }
-}
-
-final class PageChanged extends HomeState {
-  const PageChanged({super.selectedPage});
 
   @override
-  HomeState copyWith({int? selectedPage}) {
-    return PageChanged(selectedPage: selectedPage ?? this.selectedPage);
-  }
+  List<Object?> get props => [status, selectedPage, errorMessage];
 }

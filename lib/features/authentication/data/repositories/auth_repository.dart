@@ -26,4 +26,18 @@ class AuthRepository {
       },
     );
   }
+
+  TaskEither<Failure, void> sendFcmToken({required String fcmToken}) {
+    return TaskEither.tryCatch(
+      () async {
+        await _datasource.sendFcmToken(fcmToken);
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
 }

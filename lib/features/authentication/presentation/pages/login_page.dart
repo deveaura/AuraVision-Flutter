@@ -26,9 +26,9 @@ class LoginPage extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              60.verticalSpace,
-              Image.asset(AppAssets.raster.appLogo, height: 135.h),
-              30.verticalSpace,
+              40.verticalSpace,
+              Image.asset(AppAssets.raster.appLogo, height: 100.h),
+              70.verticalSpace,
               Text(
                 AppStrings.login,
                 textAlign: TextAlign.center,
@@ -137,8 +137,8 @@ class LoginPage extends StatelessWidget {
     return BlocConsumer<LoginCubit, LoginState>(
       buildWhen:
           (_, current) => current.isAnyOf([
-            (state) => state.type == LoginStateType.sendingRequest,
-            (state) => state.type == LoginStateType.success,
+            (state) => state.type == LoginStateType.sendingLoginRequest,
+            (state) => state.type == LoginStateType.loginSuccess,
             (state) => state.type == LoginStateType.error,
           ]),
 
@@ -153,22 +153,25 @@ class LoginPage extends StatelessWidget {
           labelStyle: AppStyles.f23w700.copyWith(
             color: Theme.of(context).colorScheme.surface,
           ),
-          isLoading: (state.type == LoginStateType.sendingRequest),
+          isLoading: (state.type == LoginStateType.sendingLoginRequest),
         );
       },
       listenWhen:
           (_, current) => current.isAnyOf([
             (state) => state.type == LoginStateType.error,
-            (state) => state.type == LoginStateType.success,
+            (state) => state.type == LoginStateType.loginSuccess,
+            (state) => state.type == LoginStateType.fcmTokenSent,
           ]),
-      // (_, current) => current is LoginError || current is LoginSuccess,
-      listener: (context, state) {
-        if (state.type == LoginStateType.success) {
+      listener: (context, state) async {
+        if (state.type == LoginStateType.loginSuccess) {
+          await context.read<LoginCubit>().sendFcmTokenApi();
+        } else if (state.type == LoginStateType.fcmTokenSent) {
           context.goNamed(AppRoutes.home);
         } else if (state.type == LoginStateType.error) {
           AppToast.show(
             context: context,
             type: AppToastType.error,
+            title: AppStrings.errorOccurred,
             description: state.message ?? '',
           );
         }
@@ -178,6 +181,7 @@ class LoginPage extends StatelessWidget {
 
   Future<void> _loginPressed(BuildContext context) async {
     final cubit = BlocProvider.of<LoginCubit>(context);
+
     var isSuccess = cubit.validateInput();
     if (isSuccess) await cubit.loginApi();
   }

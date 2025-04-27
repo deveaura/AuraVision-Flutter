@@ -2,10 +2,12 @@ part of 'login_cubit.dart';
 
 enum LoginStateType {
   initial,
-  sendingRequest,
-  success,
-  error,
   toggleRememberMe,
+  sendingLoginRequest,
+  loginSuccess,
+  sendingFcmToken,
+  fcmTokenSent,
+  error,
 }
 
 final class LoginState extends BaseCubitState {

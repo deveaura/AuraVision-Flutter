@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:auravision/core/constants/api_urls.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/services/api_service.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/models/tokens_model.dart';
 import '../models/login_model.dart';
 
 class AuthDatasource {
@@ -20,5 +24,13 @@ class AuthDatasource {
       }),
     );
     return LoginModel.fromMap(result.data);
+  }
+
+  Future<void> sendFcmToken(String fcmToken) async {
+    await ApiService.put(
+      url: ApiUrls.sendFcmToken,
+      authToken: getIt.get<TokensModel>().accessToken,
+      data: jsonEncode({"fcm_token": fcmToken}),
+    );
   }
 }

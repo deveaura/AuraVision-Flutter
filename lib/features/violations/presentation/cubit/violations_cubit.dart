@@ -1,9 +1,77 @@
+// violations_cubit.dart
+import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
-import '../../../../shared/cubit/base/base_cubit_state.dart';
+import '../../../../core/services/pusher_service.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/models/channels_credentials_model.dart';
+import '../../data/models/violation_model.dart';
 
 part 'violations_state.dart';
 
 class ViolationsCubit extends Cubit<ViolationsState> {
-  ViolationsCubit() : super(ViolationsInitial());
+  final _pusherService = getIt.get<PusherService>();
+
+  late final String _channelName;
+  PusherChannel? _violationsChannel;
+
+  ViolationsCubit() : super(const ViolationsState()) {
+    _init();
+  }
+
+  Future<void> _init() async {
+    emit(state.copyWith(status: ViolationsStatus.loading));
+    try {
+      // get campus area id
+      final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
+      _channelName = 'private-campusArea.$campusAreaId';
+      // subscribe to the private channel & bind your event callback
+      _violationsChannel = await _pusherService.pusher.subscribe(
+        channelName: _channelName,
+        onEvent: _onViolationCreated,
+      );
+
+      emit(state.copyWith(status: ViolationsStatus.loaded));
+    } catch (e) {
+      debugPrint(e.toString());
+      emit(
+        state.copyWith(
+          status: ViolationsStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  dynamic _onViolationCreated(dynamic event) {
+    if (event.data == null || event.data.isEmpty) return;
+
+    try {
+      // event.data comes in as the raw JSON string payload
+      final violation = ViolationModel.fromJson(event.data as String);
+      final updated = List<ViolationModel>.from(state.violations)
+        ..add(violation);
+      emit(
+        state.copyWith(status: ViolationsStatus.loaded, violations: updated),
+      );
+    } catch (e) {
+      debugPrint(e.toString());
+      emit(
+        state.copyWith(
+          status: ViolationsStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    if (_violationsChannel != null) {
+      await _pusherService.pusher.unsubscribe(channelName: _channelName);
+    }
+    return super.close();
+  }
 }

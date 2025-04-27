@@ -8,4 +8,8 @@ class ApiUrls {
 
   // Login page
   static const login = "/api/users/auth/login";
+  static const sendFcmToken = "/api/users/auth/fcm-token";
+
+  // Home page
+  static const authorizePusher = "/broadcasting/auth";
 }

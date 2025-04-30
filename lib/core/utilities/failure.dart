@@ -1,7 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:go_router/go_router.dart';
 
+import '../constants/app_routes.dart';
 import '../constants/app_strings.dart';
+import 'globals.dart';
 
 sealed class Failure {
   const Failure();
@@ -54,6 +59,13 @@ sealed class Failure {
       return const DataParsingException();
     }
     return const UnexpectedError();
+  }
+
+  Future<void> resolveUnauthorizedFailure(BuildContext context) async {
+    if (this is UnauthorizedError) {
+      await getIt.get<FlutterSecureStorage>().deleteAll();
+      if (context.mounted) context.goNamed(AppRoutes.login);
+    }
   }
 }
 

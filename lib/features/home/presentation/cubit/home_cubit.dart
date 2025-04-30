@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/notifications_service.dart';
+import '../../../../core/services/pusher_service.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/models/channels_credentials_model.dart';
 
@@ -25,16 +26,17 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  Future<void> connectToBroadcasts() async {
+  Future<void> connectTopicAndPusher() async {
     emit(state.copyWith(status: HomeStatus.connecting));
 
     try {
       final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
       final notifications = getIt<NotificationsService>();
+      final pusherService = getIt<PusherService>();
 
-      await notifications.messaging.subscribeToTopic(
-        "campusArea.$campusAreaId",
-      );
+      await notifications.messaging.subscribeToTopic("campusArea$campusAreaId");
+
+      await pusherService.pusher.connect();
 
       emit(state.copyWith(status: HomeStatus.connected));
     } catch (e) {

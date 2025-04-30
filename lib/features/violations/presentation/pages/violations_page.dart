@@ -8,8 +8,19 @@ import '../../../../shared/widgets/loading_dialog.dart';
 import '../cubit/violations_cubit.dart';
 import '../widgets/violation_list_item.dart';
 
-class ViolationsPage extends StatelessWidget {
+class ViolationsPage extends StatefulWidget {
   const ViolationsPage({super.key});
+
+  @override
+  State<ViolationsPage> createState() => _ViolationsPageState();
+}
+
+class _ViolationsPageState extends State<ViolationsPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<ViolationsCubit>().getDetectedViolationsApi(context);
+  }
 
   @override
   Widget build(BuildContext context) {

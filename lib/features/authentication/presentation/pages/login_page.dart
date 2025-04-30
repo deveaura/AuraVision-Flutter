@@ -73,7 +73,7 @@ class LoginPage extends StatelessWidget {
           ).tr(),
           BlocBuilder<LoginCubit, LoginState>(
             buildWhen:
-                (_, current) => current.type == LoginStateType.toggleRememberMe,
+                (_, current) => current.status == LoginStatus.toggleRememberMe,
             builder: (context, state) {
               return Checkbox(
                 value: state.rememberMe,
@@ -137,9 +137,9 @@ class LoginPage extends StatelessWidget {
     return BlocConsumer<LoginCubit, LoginState>(
       buildWhen:
           (_, current) => current.isAnyOf([
-            (state) => state.type == LoginStateType.sendingLoginRequest,
-            (state) => state.type == LoginStateType.loginSuccess,
-            (state) => state.type == LoginStateType.error,
+            (state) => state.status == LoginStatus.sendingLoginRequest,
+            (state) => state.status == LoginStatus.loginSuccess,
+            (state) => state.status == LoginStatus.error,
           ]),
 
       builder: (context, state) {
@@ -153,21 +153,21 @@ class LoginPage extends StatelessWidget {
           labelStyle: AppStyles.f23w700.copyWith(
             color: Theme.of(context).colorScheme.surface,
           ),
-          isLoading: (state.type == LoginStateType.sendingLoginRequest),
+          isLoading: (state.status == LoginStatus.sendingLoginRequest),
         );
       },
       listenWhen:
           (_, current) => current.isAnyOf([
-            (state) => state.type == LoginStateType.error,
-            (state) => state.type == LoginStateType.loginSuccess,
-            (state) => state.type == LoginStateType.fcmTokenSent,
+            (state) => state.status == LoginStatus.error,
+            (state) => state.status == LoginStatus.loginSuccess,
+            (state) => state.status == LoginStatus.fcmTokenSent,
           ]),
       listener: (context, state) async {
-        if (state.type == LoginStateType.loginSuccess) {
+        if (state.status == LoginStatus.loginSuccess) {
           await context.read<LoginCubit>().sendFcmTokenApi();
-        } else if (state.type == LoginStateType.fcmTokenSent) {
+        } else if (state.status == LoginStatus.fcmTokenSent) {
           context.goNamed(AppRoutes.home);
-        } else if (state.type == LoginStateType.error) {
+        } else if (state.status == LoginStatus.error) {
           AppToast.show(
             context: context,
             type: AppToastType.error,

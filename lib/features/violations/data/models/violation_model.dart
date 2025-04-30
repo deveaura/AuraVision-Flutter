@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'camera_model.dart';
+import '../../../../shared/models/camera_model.dart';
 import 'violation_type_model.dart';
 
 class ViolationModel {

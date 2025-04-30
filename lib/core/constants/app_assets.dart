@@ -14,7 +14,6 @@ class _ScalableAssets {
   final description = "assets/icons/description.svg";
   final filter = "assets/icons/filter.svg";
   final foodAndDrinks = "assets/icons/food_and_drinks.svg";
-  final fullScreen = "assets/icons/full_screen.svg";
   final location = "assets/icons/location.svg";
   final lock = "assets/icons/lock.svg";
   final notification = "assets/icons/notification.svg";
@@ -36,7 +35,7 @@ class _ScalableAssets {
 
 class _RasterAssets {
   final appLogo = "assets/images/app_logo.png";
-  final mockCameraView = "assets/images/mock_camera_view.png";
+  final mockCameraView = "assets/images/mock_camera_view.jpg";
 }
 
 class _AnimatedAssets {}

@@ -1,18 +1,23 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 
 class NetworkImagePreview extends StatelessWidget {
-  const NetworkImagePreview({super.key, required this.imageUrl, this.fit});
+  const NetworkImagePreview({
+    super.key,
+    required this.imageUrl,
+    this.fit = BoxFit.contain,
+  });
 
   final String imageUrl;
-  final BoxFit? fit;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
     return CachedNetworkImage(
       imageUrl: imageUrl,
-      fit: fit ?? BoxFit.contain,
+      fit: fit,
       placeholder:
           (context, url) => Shimmer.fromColors(
             baseColor: Theme.of(context).colorScheme.surfaceContainer,
@@ -21,7 +26,13 @@ class NetworkImagePreview extends StatelessWidget {
             child: Container(color: Colors.transparent),
           ),
       errorWidget: (context, url, error) {
-        return const Center(child: Icon(Icons.broken_image_outlined));
+        return Center(
+          child: Icon(
+            Icons.broken_image_outlined,
+            color: Theme.of(context).colorScheme.onSurface,
+            size: 40.sp,
+          ),
+        );
       },
     );
   }

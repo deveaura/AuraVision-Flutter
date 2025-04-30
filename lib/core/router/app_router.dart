@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
+import '../../features/cameras/cameras.dart';
 import '../../features/home/home.dart';
+import '../../features/profile/profile.dart';
 import '../../features/splash_screen/splash_screen.dart';
 import '../../features/violations/violations.dart';
 import '../constants/app_routes.dart';
@@ -40,6 +42,8 @@ class AppRouter {
             providers: [
               BlocProvider(create: (context) => HomeCubit()),
               BlocProvider(create: (context) => ViolationsCubit()),
+              BlocProvider(create: (context) => CamerasCubit()),
+              BlocProvider(create: (context) => ProfileCubit()),
             ],
             child: const HomePage(),
           ),

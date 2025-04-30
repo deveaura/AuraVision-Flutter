@@ -15,7 +15,7 @@ import '../../data/repositories/auth_repository.dart';
 part 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
-  LoginCubit() : super(LoginState(LoginStateType.initial));
+  LoginCubit() : super(LoginState(LoginStatus.initial));
 
   final _repository = AuthRepository();
   final _storage = getIt.get<FlutterSecureStorage>();
@@ -38,13 +38,14 @@ class LoginCubit extends Cubit<LoginState> {
   void toggleRememberMe() {
     emit(
       state.copyWith(
-        type: LoginStateType.toggleRememberMe,
+        status: LoginStatus.toggleRememberMe,
         rememberMe: !state.rememberMe,
       ),
     );
   }
 
   Future<void> loginApi() async {
+    emit(state.copyWith(status: LoginStatus.sendingLoginRequest));
     final result =
         await _repository
             .login(
@@ -57,7 +58,7 @@ class LoginCubit extends Cubit<LoginState> {
       (failure) {
         emit(
           state.copyWith(
-            type: LoginStateType.error,
+            status: LoginStatus.error,
             message: failure.toString(),
           ),
         );
@@ -71,7 +72,7 @@ class LoginCubit extends Cubit<LoginState> {
           await _saveTokensInfo(model.data.tokensModel);
           await _saveChannelsCredentials(model.data.channelsModel);
         }
-        emit(state.copyWith(type: LoginStateType.loginSuccess));
+        emit(state.copyWith(status: LoginStatus.loginSuccess));
       },
     );
   }
@@ -105,7 +106,7 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   Future<void> sendFcmTokenApi() async {
-    emit(state.copyWith(type: LoginStateType.sendingFcmToken));
+    emit(state.copyWith(status: LoginStatus.sendingFcmToken));
     final result =
         await _repository
             .sendFcmToken(fcmToken: NotificationsService.instance.fcmToken)
@@ -114,13 +115,13 @@ class LoginCubit extends Cubit<LoginState> {
       (failure) {
         emit(
           state.copyWith(
-            type: LoginStateType.error,
+            status: LoginStatus.error,
             message: failure.toString(),
           ),
         );
       },
       (_) {
-        emit(state.copyWith(type: LoginStateType.fcmTokenSent));
+        emit(state.copyWith(status: LoginStatus.fcmTokenSent));
       },
     );
   }

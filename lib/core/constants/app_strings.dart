@@ -19,6 +19,14 @@ class AppStrings {
   static const violationType = "نوع المخالفة";
   static const priority = "الأولوية";
 
+  // Cameras page
+  static const floor = "طابق";
+
+  // Profile page
+  static const concernedParty = "الجهة المعنية:";
+  static const homeAddress = "عنوان السكن:";
+  static const phoneNumber = "رقم الموبايل:";
+
   // Error & Status strings
   static const success = "تمت العملية";
   static const errorOccurred = "حدث خطأ!";

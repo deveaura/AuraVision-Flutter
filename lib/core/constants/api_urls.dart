@@ -12,4 +12,7 @@ class ApiUrls {
 
   // Home page
   static const authorizePusher = "/broadcasting/auth";
+  static const camerasByCampus = "/api/cameras/by-campus-area";
+  static const detectedViolations = "/api/violations";
+  static const userProfile = "/api/users/profiles";
 }

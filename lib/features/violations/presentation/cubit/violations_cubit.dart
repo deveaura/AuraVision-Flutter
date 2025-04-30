@@ -1,6 +1,7 @@
 // violations_cubit.dart
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
@@ -8,17 +9,27 @@ import '../../../../core/services/pusher_service.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/models/channels_credentials_model.dart';
 import '../../data/models/violation_model.dart';
+import '../../data/repositories/violations_repository.dart';
 
 part 'violations_state.dart';
 
 class ViolationsCubit extends Cubit<ViolationsState> {
-  final _pusherService = getIt.get<PusherService>();
-
   late final String _channelName;
   PusherChannel? _violationsChannel;
 
   ViolationsCubit() : super(const ViolationsState()) {
     _init();
+  }
+
+  final _pusherService = getIt.get<PusherService>();
+  final _repository = ViolationsRepository();
+
+  @override
+  Future<void> close() async {
+    if (_violationsChannel != null) {
+      await _pusherService.pusher.unsubscribe(channelName: _channelName);
+    }
+    return super.close();
   }
 
   Future<void> _init() async {
@@ -27,6 +38,7 @@ class ViolationsCubit extends Cubit<ViolationsState> {
       // get campus area id
       final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
       _channelName = 'private-campusArea.$campusAreaId';
+
       // subscribe to the private channel & bind your event callback
       _violationsChannel = await _pusherService.pusher.subscribe(
         channelName: _channelName,
@@ -67,11 +79,27 @@ class ViolationsCubit extends Cubit<ViolationsState> {
     }
   }
 
-  @override
-  Future<void> close() async {
-    if (_violationsChannel != null) {
-      await _pusherService.pusher.unsubscribe(channelName: _channelName);
-    }
-    return super.close();
+  Future<void> getDetectedViolationsApi(BuildContext context) async {
+    emit(state.copyWith(status: ViolationsStatus.loading));
+    final result = await _repository.getDetectedViolations().run();
+    result.fold(
+      (failure) async {
+        emit(
+          state.copyWith(
+            status: ViolationsStatus.error,
+            errorMessage: failure.toString(),
+          ),
+        );
+        await failure.resolveUnauthorizedFailure(context);
+      },
+      (model) {
+        emit(
+          state.copyWith(
+            status: ViolationsStatus.loaded,
+            violations: model.violations,
+          ),
+        );
+      },
+    );
   }
 }

@@ -17,13 +17,19 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        return ios;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for ios - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -46,30 +52,11 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyABhxTusJK2b6JkOvUmgjnxs1Pv_cybz6g',
-    appId: '1:151740911331:web:00d5f40f3303ddbdee7fd6',
-    messagingSenderId: '151740911331',
-    projectId: 'be-furniture-12dc3',
-    authDomain: 'be-furniture-12dc3.firebaseapp.com',
-    storageBucket: 'be-furniture-12dc3.firebasestorage.app',
-    measurementId: 'G-ZC47RY7ZE7',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBW8DI6bbQRje8a26iUS1jJIjeOC3enM8g',
     appId: '1:970869882192:android:5684cc6dff12b387748055',
     messagingSenderId: '970869882192',
     projectId: 'pusherfcm-9ff5c',
     storageBucket: 'pusherfcm-9ff5c.firebasestorage.app',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAQz2aKaP6Gr6ta8U6Xv3zng0IWa0QWivk',
-    appId: '1:151740911331:ios:69aa9fd7dfeb9168ee7fd6',
-    messagingSenderId: '151740911331',
-    projectId: 'be-furniture-12dc3',
-    storageBucket: 'be-furniture-12dc3.firebasestorage.app',
-    iosBundleId: 'com.vitacode.furniture',
   );
 }

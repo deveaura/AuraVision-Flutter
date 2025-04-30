@@ -19,67 +19,69 @@ class PusherService {
   static Future<PusherService> init() async {
     instance.pusher = PusherChannelsFlutter.getInstance();
 
-    try {
-      await instance.pusher.init(
-        apiKey: _key,
-        cluster: _cluster,
-        onEvent: instance.onEvent,
-        onError: instance.onError,
-        onConnectionStateChange: instance.onConnectionStateChange,
-        onSubscriptionSucceeded: instance.onSubscriptionSucceeded,
-        onSubscriptionError: instance.onSubscriptionError,
-        onDecryptionFailure: instance.onDecryptionFailure,
-        onMemberAdded: instance.onMemberAdded,
-        onMemberRemoved: instance.onMemberRemoved,
-        onAuthorizer: instance.onAuthorizer,
-      );
-      // Connect first before subscribing
-      await instance.pusher.connect();
+    await instance.pusher.init(
+      apiKey: _key,
+      cluster: _cluster,
+      onEvent: instance.onEvent,
+      onError: instance.onError,
+      onConnectionStateChange: instance.onConnectionStateChange,
+      onSubscriptionSucceeded: instance.onSubscriptionSucceeded,
+      onSubscriptionError: instance.onSubscriptionError,
+      onDecryptionFailure: instance.onDecryptionFailure,
+      onMemberAdded: instance.onMemberAdded,
+      onMemberRemoved: instance.onMemberRemoved,
+      onAuthorizer: instance.onAuthorizer,
+    );
 
-      // TODO
-      /*  
+    // TODO
+    /*  
         private-user.{user_id}  // subscribe private pusher in the personal notification
         
       */
-    } catch (e) {
-      debugPrint("Pusher Service Error: $e");
-    }
     return instance;
   }
 
   void onEvent(PusherEvent event) {
-    debugPrint("onEvent: $event");
+    if (kDebugMode) debugPrint("onEvent: $event");
     if (event.eventName == "violation.created") {}
   }
 
   void onError(String message, int? code, dynamic error) {
-    debugPrint("onError: $message code: $code exception: $error");
+    if (kDebugMode) {
+      debugPrint("onError: $message code: $code exception: $error");
+    }
   }
 
   void onConnectionStateChange(String currentState, String previousState) {
-    debugPrint(
-      "onConnectionStateChange: $currentState privateState: $previousState",
-    );
+    if (kDebugMode) {
+      debugPrint(
+        "onConnectionStateChange: $currentState privateState: $previousState",
+      );
+    }
   }
 
   void onSubscriptionSucceeded(String channelName, dynamic data) {
-    debugPrint("onSubscriptionSucceeded: $channelName data: $data");
+    if (kDebugMode) {
+      debugPrint("onSubscriptionSucceeded: $channelName data: $data");
+    }
   }
 
   void onSubscriptionError(String message, dynamic error) {
-    debugPrint("onSubscriptionError: $message exception: $error");
+    if (kDebugMode) {
+      debugPrint("onSubscriptionError: $message exception: $error");
+    }
   }
 
   void onDecryptionFailure(String event, String reason) {
-    debugPrint("onDecryptionFailure: $event reason: $reason");
+    if (kDebugMode) debugPrint("onDecryptionFailure: $event reason: $reason");
   }
 
   void onMemberAdded(String channelName, PusherMember member) {
-    debugPrint("onMemberAdded: $channelName member: $member");
+    if (kDebugMode) debugPrint("onMemberAdded: $channelName member: $member");
   }
 
   void onMemberRemoved(String channelName, PusherMember member) {
-    debugPrint("onMemberRemoved: $channelName member: $member");
+    if (kDebugMode) debugPrint("onMemberRemoved: $channelName member: $member");
   }
 
   dynamic onAuthorizer(
@@ -96,11 +98,12 @@ class PusherService {
             )
             .run();
     return result.fold(
-      (failure) =>
-          throw Exception(
-            "Pusher Service (onAuthorizer): ${failure.toString()}",
-          ),
-      (data) => data,
+      (failure) async {
+        throw Exception("Pusher Service (onAuthorizer): ${failure.toString()}");
+      },
+      (data) {
+        return data;
+      },
     );
   }
 }

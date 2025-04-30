@@ -1,6 +1,6 @@
 part of 'login_cubit.dart';
 
-enum LoginStateType {
+enum LoginStatus {
   initial,
   toggleRememberMe,
   sendingLoginRequest,
@@ -11,23 +11,23 @@ enum LoginStateType {
 }
 
 final class LoginState extends BaseCubitState {
-  final LoginStateType type;
+  final LoginStatus status;
   final bool rememberMe;
   final String? message;
-  const LoginState(this.type, {this.rememberMe = false, this.message});
+  const LoginState(this.status, {this.rememberMe = false, this.message});
 
   LoginState copyWith({
-    LoginStateType? type,
+    LoginStatus? status,
     bool? rememberMe,
     String? message,
   }) {
     return LoginState(
-      type ?? this.type,
+      status ?? this.status,
       rememberMe: rememberMe ?? this.rememberMe,
       message: message ?? this.message,
     );
   }
 
   @override
-  List<Object?> get props => [type, rememberMe, message];
+  List<Object?> get props => [status, rememberMe, message];
 }

@@ -1,10 +1,164 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
-class ProfilePage extends StatelessWidget {
+import '../../../../core/constants/api_urls.dart';
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_styles.dart';
+import '../../../../shared/widgets/loading_dialog.dart';
+import '../../../../shared/widgets/network_image_preview.dart';
+import '../cubit/profile_cubit.dart';
+
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
   @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProfileCubit>().getUserProfileApi(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Center(child: Text("Profile"));
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      builder: (context, state) {
+        if (state.status == ProfileStatus.loading) {
+          return LoadingDialog();
+        } else if (state.status == ProfileStatus.loaded) {
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 25.w),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  30.verticalSpace,
+                  Container(
+                    width: 200.r,
+                    height: 200.r,
+                    clipBehavior: Clip.hardEdge,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                    ),
+                    child: NetworkImagePreview(
+                      fit: BoxFit.cover,
+                      imageUrl:
+                          "${ApiUrls.baseApiUrl}${state.model!.profile.image.url}",
+                    ),
+                  ),
+                  15.verticalSpace,
+                  Text(
+                    "${state.model!.profile.firstName} ${state.model!.profile.lastName}",
+                    style: AppStyles.f25w700.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  2.verticalSpace,
+                  Text(
+                    state.model!.username,
+                    style: AppStyles.f18w400.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  65.verticalSpace,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(start: 2.5.sp),
+                    child: _buildInfoRow(
+                      context,
+                      icon: AppAssets.scalable.universityBuilding,
+                      title: AppStrings.concernedParty,
+                      value: state.model!.profile.jobTitle,
+                    ),
+                  ),
+                  55.verticalSpace,
+                  _buildInfoRow(
+                    context,
+                    icon: Icons.home,
+                    title: AppStrings.homeAddress,
+                    value: state.model!.profile.address,
+                  ),
+                  55.verticalSpace,
+                  _buildInfoRow(
+                    context,
+                    icon: Icons.phone,
+                    title: AppStrings.phoneNumber,
+                    value: state.model!.profile.phoneNumber,
+                  ),
+                ],
+              ),
+            ),
+          );
+        } else {
+          return Center(
+            child:
+                Text(
+                  AppStrings.somethingWentWrong,
+                  style: AppStyles.f20w400.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ).tr(),
+          );
+        }
+      },
+    );
+  }
+
+  ///
+  /// [icon] parameter should either be of type [String] or [IconData], otherwise
+  /// a default error icon will be displayed!
+  Widget _buildInfoRow(
+    BuildContext context, {
+    required dynamic icon,
+    required String title,
+    required String value,
+  }) {
+    return Row(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            (icon is String)
+                ? SvgPicture.asset(
+                  icon,
+                  height: 30.sp,
+                  width: 30.sp,
+                  colorFilter: ColorFilter.mode(
+                    Theme.of(context).colorScheme.primary,
+                    BlendMode.srcIn,
+                  ),
+                )
+                : Icon(
+                  (icon is IconData) ? icon : Icons.error,
+                  size: 35.sp,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+            SizedBox(width: 5.sp),
+            Text(
+              title,
+              textAlign: TextAlign.start,
+              style: AppStyles.f18w700.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppStyles.f18w400.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

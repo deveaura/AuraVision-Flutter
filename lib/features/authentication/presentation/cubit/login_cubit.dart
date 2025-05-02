@@ -7,9 +7,9 @@ import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/notifications_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/cubit/base/base_cubit_state.dart';
-import '../../../../shared/models/tokens_model.dart';
-import '../../../../shared/models/channels_credentials_model.dart';
+import '../../../../shared/presentation/cubit/base/base_cubit_state.dart';
+import '../../../../shared/data/models/tokens_model.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
 import '../../data/repositories/auth_repository.dart';
 
 part 'login_state.dart';

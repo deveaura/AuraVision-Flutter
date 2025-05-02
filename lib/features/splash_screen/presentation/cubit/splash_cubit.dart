@@ -8,8 +8,8 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/models/tokens_model.dart';
-import '../../../../shared/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/tokens_model.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
 import '../../data/repositories/splash_repository.dart';
 
 part 'splash_state.dart';

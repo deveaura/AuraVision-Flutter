@@ -9,7 +9,7 @@ class PreloadAssets {
   /// exits immediately in the web.
   ///
   static Future<void> init(BuildContext context) async {
-    final rasterImageList = [AssetImage(AppAssets.raster.appLogo)];
+    final rasterImageList = [AssetImage(RasterAsset.appLogo)];
 
     for (final assetImage in rasterImageList) {
       await precacheImage(assetImage, context);

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../../shared/data/models/image_model.dart';
+
 class ProfileModel {
   final int id;
   final int roleId;
@@ -73,7 +75,7 @@ class Profile {
   final String jobTitle;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final Image image;
+  final ImageModel image;
 
   Profile({
     required this.id,
@@ -98,7 +100,7 @@ class Profile {
     String? jobTitle,
     DateTime? createdAt,
     DateTime? updatedAt,
-    Image? image,
+    ImageModel? image,
   }) => Profile(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -126,7 +128,7 @@ class Profile {
     jobTitle: json["job_title"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
-    image: Image.fromMap(json["image"]),
+    image: ImageModel.fromMap(json["image"]),
   );
 
   Map<String, dynamic> toMap() => {
@@ -141,20 +143,4 @@ class Profile {
     "updated_at": updatedAt.toIso8601String(),
     "image": image.toMap(),
   };
-}
-
-class Image {
-  final String url;
-
-  Image({required this.url});
-
-  Image copyWith({String? url}) => Image(url: url ?? this.url);
-
-  factory Image.fromJson(String str) => Image.fromMap(json.decode(str));
-
-  String toJson() => json.encode(toMap());
-
-  factory Image.fromMap(Map<String, dynamic> json) => Image(url: json["url"]);
-
-  Map<String, dynamic> toMap() => {"url": url};
 }

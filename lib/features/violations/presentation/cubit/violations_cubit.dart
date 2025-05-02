@@ -1,14 +1,13 @@
 // violations_cubit.dart
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
 import '../../../../core/services/pusher_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/models/channels_credentials_model.dart';
-import '../../data/models/violation_model.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/violation_model.dart';
 import '../../data/repositories/violations_repository.dart';
 
 part 'violations_state.dart';
@@ -17,23 +16,24 @@ class ViolationsCubit extends Cubit<ViolationsState> {
   late final String _channelName;
   PusherChannel? _violationsChannel;
 
-  ViolationsCubit() : super(const ViolationsState()) {
-    _init();
-  }
+  ViolationsCubit() : super(const ViolationsState());
 
   final _pusherService = getIt.get<PusherService>();
   final _repository = ViolationsRepository();
 
   @override
   Future<void> close() async {
-    if (_violationsChannel != null) {
-      await _pusherService.pusher.unsubscribe(channelName: _channelName);
-    }
+    await unsubscribeFromViolationsChannel();
     return super.close();
   }
 
-  Future<void> _init() async {
-    emit(state.copyWith(status: ViolationsStatus.loading));
+  Future<void> unsubscribeFromViolationsChannel() async {
+    if (_violationsChannel != null) {
+      await _pusherService.pusher.unsubscribe(channelName: _channelName);
+    }
+  }
+
+  Future<void> subscribeToViolationsChannel() async {
     try {
       // get campus area id
       final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
@@ -44,8 +44,6 @@ class ViolationsCubit extends Cubit<ViolationsState> {
         channelName: _channelName,
         onEvent: _onViolationCreated,
       );
-
-      emit(state.copyWith(status: ViolationsStatus.loaded));
     } catch (e) {
       debugPrint(e.toString());
       emit(
@@ -64,7 +62,7 @@ class ViolationsCubit extends Cubit<ViolationsState> {
       // event.data comes in as the raw JSON string payload
       final violation = ViolationModel.fromJson(event.data as String);
       final updated = List<ViolationModel>.from(state.violations)
-        ..add(violation);
+        ..insert(0, violation);
       emit(
         state.copyWith(status: ViolationsStatus.loaded, violations: updated),
       );

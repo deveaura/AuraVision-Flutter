@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
-import '../../shared/repositories/shared_repository.dart';
+import '../../shared/data/repositories/shared_repository.dart';
 
 class PusherService {
   PusherService();

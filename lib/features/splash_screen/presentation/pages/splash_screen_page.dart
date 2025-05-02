@@ -7,7 +7,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/widgets/error_dialog.dart';
+import '../../../../shared/presentation/widgets/error_dialog.dart';
 import '../cubit/splash_cubit.dart';
 
 class SplashScreenPage extends StatefulWidget {
@@ -62,8 +62,8 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
         } else if (state is TokenRefreshFailed) {
           ErrorDialog.show(
             context,
-            title: AppStrings.errorOccurred,
-            description: AppStrings.somethingWentWrong,
+            title: AppStrings.sessionExpired,
+            description: AppStrings.youHaveToLoginAgain,
             actionButtonText: AppStrings.login,
             onActionButtonPressed: () {
               context.goNamed(AppRoutes.login);
@@ -87,7 +87,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
         resizeToAvoidBottomInset: false,
         body: Container(
           alignment: Alignment.center,
-          child: Image.asset(AppAssets.raster.appLogo, width: 221.w),
+          child: Image.asset(RasterAsset.appLogo, width: 221.w),
         ),
       ),
     );

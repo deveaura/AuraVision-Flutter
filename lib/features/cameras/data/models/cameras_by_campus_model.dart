@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
-import '../../../../shared/models/camera_model.dart';
+import '../../../../shared/data/models/camera_model.dart';
 
 class CamerasByCampusModel extends Equatable {
   final int currentPage;

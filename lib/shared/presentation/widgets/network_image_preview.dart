@@ -7,9 +7,11 @@ class NetworkImagePreview extends StatelessWidget {
   const NetworkImagePreview({
     super.key,
     required this.imageUrl,
+    this.width,
     this.fit = BoxFit.contain,
   });
 
+  final double? width;
   final String imageUrl;
   final BoxFit fit;
 
@@ -18,6 +20,7 @@ class NetworkImagePreview extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: imageUrl,
       fit: fit,
+      width: width,
       placeholder:
           (context, url) => Shimmer.fromColors(
             baseColor: Theme.of(context).colorScheme.surfaceContainer,

@@ -1,8 +1,8 @@
 import '../../../../core/constants/api_urls.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/models/channels_credentials_model.dart';
-import '../../../../shared/models/tokens_model.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/tokens_model.dart';
 import '../models/cameras_by_campus_model.dart';
 
 class CamerasDatasource {

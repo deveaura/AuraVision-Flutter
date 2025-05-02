@@ -1,0 +1,217 @@
+part of '../pages/violation_details_page.dart';
+
+class _StudentsIdsCarousel extends StatelessWidget {
+  const _StudentsIdsCarousel();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+      builder: (context, state) {
+        final List<Widget> carouselItems = [];
+
+        for (var i = 0; i < state.violation.studentsInfo.length; i++) {
+          carouselItems.add(_buildUniversityId(context, state, index: i));
+        }
+        for (var i = 0; i < state.images.length; i++) {
+          carouselItems.add(_buildPersonalIdImage(context, state, index: i));
+        }
+
+        return SizedBox(
+          height: 190.h,
+          child:
+              (carouselItems.isEmpty)
+                  ? _buildWidgetForEmptyItems(context)
+                  : (carouselItems.length == 1)
+                  ? _buildWidgetForOneItem(context, child: carouselItems.first)
+                  : CarouselView(
+                    elevation: 10,
+                    itemExtent: 300.w,
+                    shrinkExtent: 300.w,
+                    enableSplash: false,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 20.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      side: BorderSide(
+                        width: 1.sp,
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    children: carouselItems,
+                  ),
+        );
+      },
+    );
+  }
+
+  Widget _buildUniversityId(
+    BuildContext context,
+    ViolationDetailsState state, {
+    required int index,
+  }) {
+    return _CarouselItem(
+      index: index,
+      onRetakePressed: () async {
+        // Get available cameras
+        final cameras = await availableCameras();
+        if (cameras.isEmpty) {
+          if (context.mounted) {
+            AppToast.show(
+              context: context,
+              type: AppToastType.error,
+              description: AppStrings.noCamerasToUser,
+            );
+          }
+          return;
+        }
+        if (!context.mounted) return;
+
+        final code = await context.pushNamed<String>(
+          AppRoutes.barcodeScanner,
+          extra: cameras,
+        );
+        if (code != null && context.mounted) {
+          final isListed = state.violation.studentsInfo.contains(code);
+          if (isListed) {
+            AppToast.show(
+              context: context,
+              type: AppToastType.error,
+              description: AppStrings.studentAlreadyAdded,
+            );
+          } else {
+            context.read<ViolationDetailsCubit>().addStudentInfo(code, index);
+          }
+        }
+      },
+      onDeletePressed: () {
+        context.read<ViolationDetailsCubit>().deleteStudentId(index);
+      },
+      child: Container(
+        alignment: Alignment.center,
+        padding: EdgeInsets.all(5.sp),
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              AppStrings.universityIdNumber,
+              style: AppStyles.f18w700.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ).tr(),
+            30.verticalSpace,
+            Text(
+              state.violation.studentsInfo[index],
+              style: AppStyles.f18w400.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPersonalIdImage(
+    BuildContext context,
+    ViolationDetailsState state, {
+    required int index,
+  }) {
+    return _CarouselItem(
+      index: index,
+      onRetakePressed: () async {
+        final success = await context
+            .read<ViolationDetailsCubit>()
+            .getImageFromCamera(index);
+
+        if (!success && context.mounted) {
+          AppToast.show(
+            context: context,
+            type: AppToastType.error,
+            description: AppStrings.unexpectedError,
+          );
+        }
+      },
+      onDeletePressed: () async {
+        final success = await context.read<ViolationDetailsCubit>().deleteImage(
+          index,
+        );
+        if (!success && context.mounted) {
+          AppToast.show(
+            context: context,
+            type: AppToastType.error,
+            description: AppStrings.unexpectedError,
+          );
+        }
+      },
+      child: Container(
+        alignment: Alignment.center,
+        padding: EdgeInsets.all(5.sp),
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+        child: Image.memory(
+          state.images[index],
+          fit: BoxFit.contain,
+          width: double.infinity,
+          height: double.infinity,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWidgetForOneItem(BuildContext context, {required Widget child}) {
+    return Container(
+      width: 300.w,
+      height: 190.h,
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 20.h),
+      child: Material(
+        elevation: 10,
+        clipBehavior: Clip.hardEdge,
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            width: 1.sp,
+            color: Theme.of(context).colorScheme.outline,
+          ),
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Container(
+          color: Theme.of(context).colorScheme.surface,
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Container _buildWidgetForEmptyItems(BuildContext context) {
+    return Container(
+      width: 300.w,
+      alignment: Alignment.center,
+      margin: EdgeInsets.symmetric(vertical: 20.h),
+      decoration: BoxDecoration(
+        border: Border.all(
+          width: 1.sp,
+          color: Theme.of(context).colorScheme.outline,
+        ),
+        borderRadius: BorderRadius.circular(20.r),
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+      ),
+      child:
+          Text(
+            AppStrings.noStudentsAddedYet,
+            style: AppStyles.f18w400.copyWith(
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
+          ).tr(),
+    );
+  }
+}

@@ -1,0 +1,336 @@
+import 'package:camera/camera.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
+import 'package:text_scroll/text_scroll.dart';
+
+import '../../../../core/constants/api_urls.dart';
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/constants/app_locals.dart';
+import '../../../../core/constants/app_routes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/presentation/widgets/app_toast.dart';
+import '../../../../shared/presentation/widgets/custom_material_button.dart';
+import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
+import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
+import '../../../violations/presentation/cubit/violations_cubit.dart';
+import '../cubit/violation_details_cubit.dart';
+
+part '../widgets/carousel_item.dart';
+part '../widgets/custom_app_bar.dart';
+part '../widgets/students_ids_carousel.dart';
+part '../widgets/video_player.dart';
+part '../widgets/violation_info_row.dart';
+
+class ViolationDetailsPage extends StatelessWidget {
+  const ViolationDetailsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final videoUrl = context.select<ViolationDetailsCubit, String>(
+      (value) => value.state.violation.videoUrl,
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
+          listener: (context, state) {
+            if (state.status == ViolationDetailsStatus.submitted) {
+              context.read<ViolationsCubit>().getDetectedViolationsApi(context);
+              context.pop();
+            } else if (state.status == ViolationDetailsStatus.error) {
+              AppToast.show(
+                context: context,
+                type: AppToastType.error,
+                description: state.errorMessage!,
+              );
+            }
+          },
+          child: Column(
+            children: [
+              _CustomAppBar(),
+              5.verticalSpace,
+              _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),
+              10.verticalSpace,
+              Expanded(child: _buildDetailsScrollView()),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 50.w),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildConfirmButton(context),
+                    20.horizontalSpace,
+                    _buildDenyButton(context),
+                  ],
+                ),
+              ),
+              20.verticalSpace,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConfirmButton(BuildContext context) {
+    final cubit = BlocProvider.of<ViolationDetailsCubit>(context);
+    return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+      builder: (context, state) {
+        return CustomMaterialButton(
+          onPressed: () {
+            final success = cubit.validateNotesField();
+            if (!success) return;
+
+            context.read<ViolationDetailsCubit>().updateViolationStatusApi(
+              isConfirmed: true,
+            );
+          },
+          height: 50,
+          label: AppStrings.confirm,
+          labelStyle: AppStyles.f18w800.copyWith(
+            color: Theme.of(context).colorScheme.onPrimary,
+          ),
+          isLoading: state.status == ViolationDetailsStatus.submitting,
+        );
+      },
+    );
+  }
+
+  Widget _buildDenyButton(BuildContext context) {
+    final cubit = BlocProvider.of<ViolationDetailsCubit>(context);
+    return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+      builder: (context, state) {
+        return CustomMaterialButton(
+          onPressed: () {
+            final success = cubit.validateNotesField();
+            if (!success) return;
+
+            context.read<ViolationDetailsCubit>().updateViolationStatusApi(
+              isConfirmed: false,
+            );
+          },
+          height: 50,
+          label: AppStrings.deny,
+          labelStyle: AppStyles.f18w800.copyWith(
+            color: Theme.of(context).colorScheme.surface,
+          ),
+          fillColor: Theme.of(context).colorScheme.onSurface,
+          isLoading: state.status == ViolationDetailsStatus.submitting,
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailsScrollView() {
+    return FadeShaderMask(
+      child: BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+        builder: (context, state) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: 38.w),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ViolationInfoRow(
+                        title: "${AppStrings.violationType.tr()}:",
+                        value: state.violation.violationType.name,
+                        asset: ScalableAsset.banned,
+                      ),
+                      _ViolationInfoRow(
+                        title: "${AppStrings.priority.tr()}:",
+                        value: state.violation.violationType.priority,
+                        asset: ScalableAsset.priority,
+                      ),
+                      _ViolationInfoRow(
+                        title: "${AppStrings.date.tr()}:",
+                        value: formatDate(state.violation.createdAt),
+                        asset: ScalableAsset.calender,
+                      ),
+                      _ViolationInfoRow(
+                        title: "${AppStrings.location.tr()}:",
+                        value: state.violation.camera.description,
+                        asset: ScalableAsset.location,
+                      ),
+                      _ViolationInfoRow(
+                        title: "${AppStrings.camera.tr()}:",
+                        value: state.violation.camera.name,
+                        asset: ScalableAsset.surveillanceCamera,
+                        onValuePressed: () {
+                          final cameraUrl =
+                              'rtsp://${state.violation.camera.ip}:${state.violation.camera.port}/h264_ulaw.sdp';
+                          context.pushNamed(
+                            AppRoutes.cameraFeed,
+                            queryParameters: {'camera_url': cameraUrl},
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                _buildNotesField(context),
+                15.verticalSpace,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 38.w),
+                  child: _buildStudentInfoInputOptions(context),
+                ),
+                _StudentsIdsCarousel(),
+                40.verticalSpace,
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildNotesField(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 38.w),
+      child: FormBuilder(
+        key: context.read<ViolationDetailsCubit>().formKey,
+        child: CustomTextFormField(label: AppStrings.notes),
+      ),
+    );
+  }
+
+  Widget _buildStudentInfoInputOptions(BuildContext context) {
+    return Container(
+      height: 47.h,
+      clipBehavior: Clip.hardEdge,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(
+          width: 0.5.sp,
+          color: Theme.of(context).colorScheme.outline,
+        ),
+        boxShadow: [
+          BoxShadow(
+            offset: Offset(0, 4.sp),
+            blurRadius: 4.r,
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildInputButton(
+              context,
+              title: AppStrings.scanUniversityId,
+              asset: ScalableAsset.scanner,
+              onPressed: () async {
+                // Get available cameras
+                final cameras = await availableCameras();
+                if (cameras.isEmpty) {
+                  if (context.mounted) {
+                    AppToast.show(
+                      context: context,
+                      type: AppToastType.error,
+                      description: AppStrings.noCamerasToUser,
+                    );
+                  }
+                  return;
+                }
+                if (!context.mounted) return;
+
+                final code = await context.pushNamed<String>(
+                  AppRoutes.barcodeScanner,
+                  extra: cameras,
+                );
+                if (code != null && context.mounted) {
+                  context.read<ViolationDetailsCubit>().addStudentInfo(code);
+                }
+              },
+            ),
+          ),
+          VerticalDivider(
+            width: 2.sp,
+            color: Theme.of(context).colorScheme.outline,
+          ),
+          Expanded(
+            child: _buildInputButton(
+              context,
+              title: AppStrings.captureIdCard,
+              asset: ScalableAsset.camera,
+              onPressed: () async {
+                final success =
+                    await context
+                        .read<ViolationDetailsCubit>()
+                        .getImageFromCamera();
+
+                if (!success && context.mounted) {
+                  AppToast.show(
+                    context: context,
+                    type: AppToastType.error,
+                    description: AppStrings.unexpectedError,
+                  );
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInputButton(
+    BuildContext context, {
+    required String title,
+    required String asset,
+    required VoidCallback onPressed,
+  }) {
+    return MaterialButton(
+      onPressed: onPressed,
+      height: 47.h,
+      padding: EdgeInsets.symmetric(horizontal: 5.sp),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.fitWidth,
+              child:
+                  Text(
+                    title,
+                    style: AppStyles.f14w600.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ).tr(),
+            ),
+          ),
+          SizedBox(width: 5.sp),
+          Container(
+            padding: EdgeInsets.all(2.5.sp),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.3),
+            ),
+            child: SvgPicture.asset(
+              asset,
+              height: 35.sp,
+              width: 35.sp,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.onSurface,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -7,7 +7,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utilities/globals.dart';
 import 'core/utilities/preload_assets.dart';
-import 'shared/cubit/theme/theme_cubit.dart';
+import 'shared/presentation/cubit/theme/theme_cubit.dart';
 
 class App extends StatelessWidget {
   const App({super.key});

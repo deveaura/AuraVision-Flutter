@@ -1,12 +1,17 @@
+import 'package:camera/camera.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
+import '../../features/barcode_scanner/barcode_scanner.dart';
 import '../../features/cameras/cameras.dart';
 import '../../features/home/home.dart';
 import '../../features/profile/profile.dart';
 import '../../features/splash_screen/splash_screen.dart';
+import '../../features/violation_details/violation_details.dart';
+import '../../shared/data/models/violation_model.dart';
 import '../../features/violations/violations.dart';
+import '../../shared/presentation/pages/camera_feed_page.dart';
 import '../constants/app_routes.dart';
 import '../utilities/transition_factory.dart';
 
@@ -34,21 +39,76 @@ class AppRouter {
           ),
         ),
       ),
-      GoRoute(
-        path: '/',
-        name: AppRoutes.home,
-        pageBuilder: TransitionFactory.fadingPageBuilder(
-          child: MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (context) => HomeCubit()),
-              BlocProvider(create: (context) => ViolationsCubit()),
-              BlocProvider(create: (context) => CamerasCubit()),
-              BlocProvider(create: (context) => ProfileCubit()),
+      ShellRoute(
+        builder:
+            (context, state, child) => MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (context) => HomeCubit()),
+                BlocProvider(create: (context) => ViolationsCubit()),
+                BlocProvider(create: (context) => CamerasCubit()),
+                BlocProvider(create: (context) => ProfileCubit()),
+              ],
+              child: child,
+            ),
+        routes: [
+          GoRoute(
+            path: '/',
+            name: AppRoutes.home,
+            pageBuilder: TransitionFactory.fadingPageBuilder(
+              child: const HomePage(),
+            ),
+            routes: [
+              GoRoute(
+                path: AppRoutes.cameraFeed,
+                name: AppRoutes.cameraFeed,
+                pageBuilder: (context, state) {
+                  return TransitionFactory.fadeTransitionPage(
+                    state: state,
+                    child: CameraFeedPage(
+                      url: state.uri.queryParameters['camera_url']!,
+                    ),
+                  );
+                },
+                redirect: (context, state) {
+                  final cameraUrl = state.uri.queryParameters['camera_url'];
+                  if (cameraUrl == null) return '/';
+                  return null;
+                },
+              ),
+              GoRoute(
+                path: AppRoutes.violationDetails,
+                name: AppRoutes.violationDetails,
+                pageBuilder: (context, state) {
+                  return TransitionFactory.fadeTransitionPage(
+                    state: state,
+                    child: BlocProvider(
+                      create:
+                          (context) => ViolationDetailsCubit(
+                            violation: state.extra as ViolationModel,
+                          ),
+                      child: ViolationDetailsPage(),
+                    ),
+                  );
+                },
+                redirect: (context, state) {
+                  if (state.extra is! ViolationModel) return '/';
+                  return null;
+                },
+              ),
             ],
-            child: const HomePage(),
           ),
-        ),
-        routes: [],
+        ],
+      ),
+      GoRoute(
+        path: '/${AppRoutes.barcodeScanner}',
+        name: AppRoutes.barcodeScanner,
+        builder: (context, state) {
+          final cameras = state.extra as List<CameraDescription>;
+          return BlocProvider(
+            create: (context) => BarcodeScannerCubit(cameras: cameras),
+            child: BarcodeScannerPage(),
+          );
+        },
       ),
     ],
     // redirect: (context, state) {

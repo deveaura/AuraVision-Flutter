@@ -6,7 +6,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/models/camera_model.dart';
+import '../../../../shared/data/models/camera_model.dart';
 
 class SearchFilterRow extends StatelessWidget {
   final List<CameraModel> cameras;
@@ -85,7 +85,7 @@ class SearchFilterRow extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       icon: SvgPicture.asset(
-        AppAssets.scalable.search,
+        ScalableAsset.search,
         width: 32.sp,
         height: 32.sp,
         colorFilter: ColorFilter.mode(

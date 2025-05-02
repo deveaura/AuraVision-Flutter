@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/app_assets.dart';
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../data/models/violation_model.dart';
+import '../../../../shared/data/models/violation_model.dart';
 
 class ViolationListItem extends StatelessWidget {
   final ViolationModel violation;
@@ -32,7 +33,8 @@ class ViolationListItem extends StatelessWidget {
       ),
       child: MaterialButton(
         onPressed: () {
-          // TODO
+          // Navigate to violation details page
+          context.goNamed(AppRoutes.violationDetails, extra: violation);
         },
         elevation: 0,
         color: Theme.of(context).colorScheme.surface,
@@ -56,7 +58,9 @@ class ViolationListItem extends StatelessWidget {
 
   SvgPicture _buildSvgIcon(BuildContext context) {
     return SvgPicture.asset(
-      AppAssets.scalable.smoking,
+      ViolationTypes.values
+          .firstWhere((element) => element.id == violation.violationTypeId)
+          .asset,
       height: 30.sp,
       width: 30.sp,
       colorFilter: ColorFilter.mode(
@@ -78,7 +82,7 @@ class ViolationListItem extends StatelessWidget {
         ),
         10.horizontalSpace,
         Text(
-          violation.violationType.name,
+          violation.id.toString(),
           style: AppStyles.f18w400.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),

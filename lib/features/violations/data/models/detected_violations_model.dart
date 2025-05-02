@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'violation_model.dart';
+import '../../../../shared/data/models/violation_model.dart';
 
 class DetectedViolationsModel {
   final bool success;

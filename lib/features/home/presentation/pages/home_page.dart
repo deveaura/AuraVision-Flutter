@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/widgets/loading_dialog.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -66,19 +66,19 @@ class _HomePageState extends State<HomePage> {
                     items: [
                       CustomNavigationItem(
                         title: AppStrings.violations,
-                        asset: AppAssets.scalable.banned,
+                        asset: ScalableAsset.banned,
                       ),
                       CustomNavigationItem(
                         title: AppStrings.cameras,
-                        asset: AppAssets.scalable.surveillanceCamera,
+                        asset: ScalableAsset.surveillanceCamera,
                       ),
                       CustomNavigationItem(
                         title: AppStrings.records,
-                        asset: AppAssets.scalable.tasks,
+                        asset: ScalableAsset.tasks,
                       ),
                       CustomNavigationItem(
                         title: AppStrings.myAccount,
-                        asset: AppAssets.scalable.person,
+                        asset: ScalableAsset.person,
                       ),
                     ],
                   ),

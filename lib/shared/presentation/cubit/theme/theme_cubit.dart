@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/constants/app_preferences.dart';
-import '../../../core/utilities/globals.dart';
+import '../../../../core/constants/app_preferences.dart';
+import '../../../../core/utilities/globals.dart';
 import '../base/base_cubit_state.dart';
 
 part 'theme_state.dart';

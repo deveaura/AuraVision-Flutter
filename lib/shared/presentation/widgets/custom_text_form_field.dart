@@ -5,8 +5,8 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../core/theme/app_input_decoration.dart';
-import '../../core/theme/app_styles.dart';
+import '../../../core/theme/app_input_decoration.dart';
+import '../../../core/theme/app_styles.dart';
 
 enum LabelMode { labelText, hintText }
 

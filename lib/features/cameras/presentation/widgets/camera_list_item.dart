@@ -1,12 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:text_scroll/text_scroll.dart';
 
+import '../../../../core/constants/api_urls.dart';
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_locals.dart';
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/models/camera_model.dart';
-import '../../../../shared/widgets/network_image_preview.dart';
+import '../../../../shared/data/models/camera_model.dart';
+import '../../../../shared/presentation/widgets/network_image_preview.dart';
 
 class CameraListItem extends StatelessWidget {
   final CameraModel camera;
@@ -32,9 +37,12 @@ class CameraListItem extends StatelessWidget {
       ),
       child: MaterialButton(
         onPressed: () {
-          final ipCameraUrl =
-              "http://${camera.ip}:${camera.port}/h264_ulaw.sdp";
-          // TODO: Logic for openning IP camera URL in landscape fullscreen mode
+          // final cameraUrl = 'rtsp://${camera.ip}:${camera.port}/h264_ulaw.sdp';
+          final cameraUrl = 'rtsp://192.168.1.104:8080/h264_ulaw.sdp';
+          context.pushNamed(
+            AppRoutes.cameraFeed,
+            queryParameters: {'camera_url': cameraUrl},
+          );
         },
         elevation: 0,
         color: Theme.of(context).colorScheme.surface,
@@ -50,20 +58,24 @@ class CameraListItem extends StatelessWidget {
                 clipBehavior: Clip.hardEdge,
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primaryContainer,
-
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child:
-                    (camera.imageUrl == null)
-                        ? Icon(
-                          Icons.broken_image_outlined,
-                          size: 40.sp,
-                          color:
-                              Theme.of(context).colorScheme.onPrimaryContainer,
+                    camera.imageUrl == null
+                        ? SvgPicture.asset(
+                          ScalableAsset.appLogoIcon,
+                          height: 50.sp,
+                          width: 50.sp,
+                          colorFilter: ColorFilter.mode(
+                            Theme.of(context).colorScheme.onPrimaryContainer
+                                .withValues(alpha: 0.5),
+                            BlendMode.srcIn,
+                          ),
                         )
                         : NetworkImagePreview(
-                          imageUrl: camera.imageUrl!,
+                          imageUrl: '${ApiUrls.baseApiUrl}${camera.imageUrl!}',
                           fit: BoxFit.cover,
+                          width: double.infinity,
                         ),
               ),
             ),

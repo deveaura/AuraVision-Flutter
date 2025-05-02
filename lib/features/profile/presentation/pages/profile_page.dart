@@ -8,8 +8,8 @@ import '../../../../core/constants/api_urls.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/widgets/loading_dialog.dart';
-import '../../../../shared/widgets/network_image_preview.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../cubit/profile_cubit.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -72,8 +72,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     padding: EdgeInsetsDirectional.only(start: 2.5.sp),
                     child: _buildInfoRow(
                       context,
-                      icon: AppAssets.scalable.universityBuilding,
-                      title: AppStrings.concernedParty,
+                      icon: ScalableAsset.universityBuilding,
+                      title: "${AppStrings.concernedParty}:",
                       value: state.model!.profile.jobTitle,
                     ),
                   ),
@@ -81,14 +81,14 @@ class _ProfilePageState extends State<ProfilePage> {
                   _buildInfoRow(
                     context,
                     icon: Icons.home,
-                    title: AppStrings.homeAddress,
+                    title: "${AppStrings.homeAddress}:",
                     value: state.model!.profile.address,
                   ),
                   55.verticalSpace,
                   _buildInfoRow(
                     context,
                     icon: Icons.phone,
-                    title: AppStrings.phoneNumber,
+                    title: "${AppStrings.phoneNumber}:",
                     value: state.model!.profile.phoneNumber,
                   ),
                 ],

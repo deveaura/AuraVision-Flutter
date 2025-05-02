@@ -1,0 +1,142 @@
+import 'dart:io';
+import 'package:camera/camera.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
+import 'package:flutter/services.dart';
+
+part 'barcode_scanner_state.dart';
+
+class BarcodeScannerCubit extends Cubit<BarcodeScannerState> {
+  final List<CameraDescription> cameras;
+  late final CameraController controller;
+  late final BarcodeScanner _scanner;
+  bool _isProcessing = false;
+  final _orientations = {
+    DeviceOrientation.portraitUp: 0,
+    DeviceOrientation.landscapeLeft: 90,
+    DeviceOrientation.portraitDown: 180,
+    DeviceOrientation.landscapeRight: 270,
+  };
+
+  BarcodeScannerCubit({required this.cameras})
+    : super(const BarcodeScannerState()) {
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final cam = cameras.first;
+      controller = CameraController(
+        cam,
+        ResolutionPreset.medium,
+        enableAudio: false,
+        imageFormatGroup:
+            Platform.isAndroid
+                ? ImageFormatGroup.nv21
+                : ImageFormatGroup.bgra8888,
+      );
+      await controller.initialize();
+      _scanner = BarcodeScanner(formats: [BarcodeFormat.code128]);
+      emit(state.copyWith(status: BarcodeScannerStatus.ready));
+      controller.startImageStream(_onImage);
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: BarcodeScannerStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onImage(CameraImage image) async {
+    if (_isProcessing || state.status != BarcodeScannerStatus.ready) return;
+    _isProcessing = true;
+    try {
+      final input = _makeInput(image);
+      if (input == null) return;
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      final barcodes = await _scanner.processImage(input);
+      for (final code in barcodes) {
+        final value = code.rawValue;
+        if (value != null && value.startsWith('20') && value.length == 9) {
+          HapticFeedback.vibrate();
+          await controller.stopImageStream();
+          emit(
+            state.copyWith(
+              status: BarcodeScannerStatus.found,
+              scannedValue: value,
+            ),
+          );
+          break;
+        }
+      }
+    } catch (_) {
+      // ignore
+    } finally {
+      _isProcessing = false;
+    }
+  }
+
+  ///
+  /// This code is taken from "Flutter-ML" in this URL on GitHub
+  /// https://github.com/flutter-ml/google_ml_kit_flutter/tree/master/packages/google_mlkit_commons#creating-an-inputimage
+  ///
+  InputImage? _makeInput(CameraImage image) {
+    // get image rotation
+    // it is used in android to convert the InputImage from Dart to Java
+    // `rotation` is not used in iOS to convert the InputImage from Dart to Obj-C
+    // in both platforms `rotation` and `camera.lensDirection` can be used to compensate `x` and `y` coordinates on a canvas
+    final sensorOrientation = cameras.first.sensorOrientation;
+    InputImageRotation? rotation;
+    if (Platform.isIOS) {
+      rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
+    } else if (Platform.isAndroid) {
+      var rotationCompensation =
+          _orientations[controller.value.deviceOrientation];
+      if (rotationCompensation == null) return null;
+      // back-facing
+      rotationCompensation =
+          (sensorOrientation - rotationCompensation + 360) % 360;
+
+      rotation = InputImageRotationValue.fromRawValue(rotationCompensation);
+    }
+    if (rotation == null) return null;
+
+    // get image format
+    final format = InputImageFormatValue.fromRawValue(image.format.raw);
+    // validate format depending on platform
+    // only supported formats:
+    // * nv21 for Android
+    // * bgra8888 for iOS
+    if (format == null ||
+        (Platform.isAndroid && format != InputImageFormat.nv21) ||
+        (Platform.isIOS && format != InputImageFormat.bgra8888)) {
+      return null;
+    }
+
+    // since format is constraint to nv21 or bgra8888, both only have one plane
+    if (image.planes.length != 1) return null;
+    final plane = image.planes.first;
+
+    // compose InputImage using bytes
+    return InputImage.fromBytes(
+      bytes: plane.bytes,
+      metadata: InputImageMetadata(
+        size: Size(image.width.toDouble(), image.height.toDouble()),
+        rotation: rotation, // used only in Android
+        format: format, // used only in iOS
+        bytesPerRow: plane.bytesPerRow, // used only in iOS
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await controller.dispose();
+    await _scanner.close();
+    super.close();
+  }
+}

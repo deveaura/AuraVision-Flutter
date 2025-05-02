@@ -2,7 +2,7 @@ import 'package:auravision/core/theme/app_styles.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_strings.dart';
+import '../../../core/constants/app_strings.dart';
 
 class ErrorDialog extends StatelessWidget {
   final String title, description, actionButtonText;

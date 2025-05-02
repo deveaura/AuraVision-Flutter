@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/widgets/loading_dialog.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/cameras_cubit.dart';
 import '../widgets/camera_list_item.dart';
 import '../widgets/search_filter_row.dart';

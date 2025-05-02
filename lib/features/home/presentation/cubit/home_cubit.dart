@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/services/notifications_service.dart';
 import '../../../../core/services/pusher_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
 
 part 'home_state.dart';
 

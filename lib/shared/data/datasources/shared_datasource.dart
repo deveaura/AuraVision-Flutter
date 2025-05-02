@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import '../../core/constants/api_urls.dart';
-import '../../core/services/api_service.dart';
-import '../../core/utilities/globals.dart';
+import '../../../core/constants/api_urls.dart';
+import '../../../core/services/api_service.dart';
+import '../../../core/utilities/globals.dart';
 import '../models/tokens_model.dart';
 
 class SharedDatasource {

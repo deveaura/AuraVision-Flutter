@@ -33,6 +33,10 @@ String formatPrice(var price) {
   return NumberFormat('#,##0.##', 'en_US').format(price);
 }
 
+String formatDate(DateTime date) {
+  return DateFormat('dd-MM-y', 'en_US').format(date);
+}
+
 void closeApp() {
   if (Platform.isAndroid) {
     SystemNavigator.pop(); // graceful on Android

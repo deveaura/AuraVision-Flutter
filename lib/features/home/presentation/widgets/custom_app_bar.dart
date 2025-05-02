@@ -20,7 +20,7 @@ class CustomAppBar extends StatelessWidget {
             _buildCustomIconButton(
               context,
               onPressed: () {},
-              asset: AppAssets.scalable.notification,
+              asset: ScalableAsset.notification,
             ),
             Expanded(
               child: Text(
@@ -34,7 +34,7 @@ class CustomAppBar extends StatelessWidget {
             _buildCustomIconButton(
               context,
               onPressed: () {},
-              asset: AppAssets.scalable.settings,
+              asset: ScalableAsset.settings,
             ),
           ],
         ),

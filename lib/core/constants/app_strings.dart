@@ -19,13 +19,32 @@ class AppStrings {
   static const violationType = "نوع المخالفة";
   static const priority = "الأولوية";
 
+  // Violation details page
+  static const date = "التاريخ";
+  static const location = "الموقع";
+  static const camera = "الكاميرا";
+  static const notes = "ملاحظات";
+  static const scanUniversityId = "مسح بطاقة جامعية";
+  static const captureIdCard = "تصوير بطاقة تعريف";
+  static const confirm = "تأكيد";
+  static const deny = "نفي";
+  static const universityIdNumber = "الرقم الجامعي";
+  static const noStudentsAddedYet = "لم يتم إضافة طلاب بعد...";
+  static const noCamerasToUser = "لا يوجد كاميرات قابلة للاستخدام";
+  static const studentAlreadyAdded = "تمت إضافة هذا الطالب مسبقاً";
+  static const alignBarcodeInFrame =
+      "قم بمحاذاة الرمز البار كود داخل الإطار المراد مسحه ضوئياً";
+
   // Cameras page
   static const floor = "طابق";
 
+  // Violation details page
+  static const violationDetails = "تفاصيل المخالفة";
+
   // Profile page
-  static const concernedParty = "الجهة المعنية:";
-  static const homeAddress = "عنوان السكن:";
-  static const phoneNumber = "رقم الموبايل:";
+  static const concernedParty = "الجهة المعنية";
+  static const homeAddress = "عنوان السكن";
+  static const phoneNumber = "رقم الموبايل";
 
   // Error & Status strings
   static const success = "تمت العملية";

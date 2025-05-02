@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/models/tokens_model.dart';
+import '../../../../shared/data/models/tokens_model.dart';
 import '../models/login_model.dart';
 
 class AuthDatasource {

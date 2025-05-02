@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/widgets/loading_dialog.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/violations_cubit.dart';
 import '../widgets/violation_list_item.dart';
 
@@ -19,7 +19,14 @@ class _ViolationsPageState extends State<ViolationsPage> {
   @override
   void initState() {
     super.initState();
+    context.read<ViolationsCubit>().subscribeToViolationsChannel();
     context.read<ViolationsCubit>().getDetectedViolationsApi(context);
+  }
+
+  @override
+  void dispose() {
+    context.read<ViolationsCubit>().unsubscribeFromViolationsChannel();
+    super.dispose();
   }
 
   @override

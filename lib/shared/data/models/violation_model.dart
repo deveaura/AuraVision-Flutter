@@ -1,7 +1,33 @@
 import 'dart:convert';
 
-import '../../../../shared/models/camera_model.dart';
-import 'violation_type_model.dart';
+import '../../../core/constants/app_assets.dart';
+import 'camera_model.dart';
+import 'image_model.dart';
+import '../../../features/violations/data/models/violation_type_model.dart';
+
+enum ViolationTypes {
+  fighting(id: 1, asset: ScalableAsset.fighting),
+  knife(id: 2, asset: ScalableAsset.knife),
+  weapon(id: 3, asset: ScalableAsset.weapon),
+  smoking(id: 4, asset: ScalableAsset.smoking),
+  vaping(id: 5, asset: ScalableAsset.vaping),
+  alcohol(id: 6, asset: ScalableAsset.alcohol),
+  theft(id: 7, asset: ScalableAsset.theft),
+  sexualBehavior(id: 8, asset: ScalableAsset.sexualBehavior),
+  idViolation(id: 9, asset: ScalableAsset.idCard),
+  inappropriateClothing(id: 10, asset: ScalableAsset.clothes),
+  foodAndDrinks(id: 11, asset: ScalableAsset.foodAndDrinks),
+  ignoringSecurityInstructions(id: 12, asset: ScalableAsset.securityGuard),
+  securityReluctance(id: 13, asset: ScalableAsset.confused),
+  unauthorizedAccess(id: 14, asset: ScalableAsset.banned),
+  cheating(id: 15, asset: ScalableAsset.exam),
+  other(id: 16, asset: ScalableAsset.other);
+
+  const ViolationTypes({required this.id, required this.asset});
+
+  final int id;
+  final String asset;
+}
 
 class ViolationModel {
   final int id;
@@ -18,6 +44,7 @@ class ViolationModel {
   final DateTime updatedAt;
   final CameraModel camera;
   final ViolationTypeModel violationType;
+  final List<ImageModel> images;
 
   ViolationModel({
     required this.id,
@@ -34,6 +61,7 @@ class ViolationModel {
     required this.updatedAt,
     required this.camera,
     required this.violationType,
+    required this.images,
   });
 
   ViolationModel copyWith({
@@ -51,6 +79,7 @@ class ViolationModel {
     DateTime? updatedAt,
     CameraModel? camera,
     ViolationTypeModel? violationType,
+    List<ImageModel>? images,
   }) => ViolationModel(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -66,6 +95,7 @@ class ViolationModel {
     updatedAt: updatedAt ?? this.updatedAt,
     camera: camera ?? this.camera,
     violationType: violationType ?? this.violationType,
+    images: images ?? this.images,
   );
 
   factory ViolationModel.fromJson(String str) =>
@@ -81,13 +111,22 @@ class ViolationModel {
     violationTypeId: json["violation_type_id"],
     status: json["status"],
     notes: json["notes"],
-    studentsInfo: List<String>.from(json["students_info"].map((x) => x)),
+    studentsInfo:
+        (json["students_info"] == null)
+            ? []
+            : List<String>.from(json["students_info"].map((x) => x)),
     videoUrl: json["video_url"],
     detectedBy: json["detected_by"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
     camera: CameraModel.fromMap(json["camera"]),
     violationType: ViolationTypeModel.fromMap(json["violation_type"]),
+    images:
+        (json["images"] == null)
+            ? []
+            : List<ImageModel>.from(
+              json["images"].map((x) => ImageModel.fromMap(x)),
+            ),
   );
 
   Map<String, dynamic> toMap() => {
@@ -105,5 +144,6 @@ class ViolationModel {
     "updated_at": updatedAt.toIso8601String(),
     "camera": camera.toMap(),
     "violation_type": violationType.toMap(),
+    "images": List<dynamic>.from(images.map((x) => x)),
   };
 }

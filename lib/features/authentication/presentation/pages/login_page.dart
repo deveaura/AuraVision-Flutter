@@ -11,9 +11,9 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/widgets/app_toast.dart';
-import '../../../../shared/widgets/custom_material_button.dart';
-import '../../../../shared/widgets/custom_text_form_field.dart';
+import '../../../../shared/presentation/widgets/app_toast.dart';
+import '../../../../shared/presentation/widgets/custom_material_button.dart';
+import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../authentication.dart';
 
 class LoginPage extends StatelessWidget {
@@ -27,7 +27,7 @@ class LoginPage extends StatelessWidget {
           child: Column(
             children: [
               40.verticalSpace,
-              Image.asset(AppAssets.raster.appLogo, height: 100.h),
+              Image.asset(RasterAsset.appLogo, height: 100.h),
               70.verticalSpace,
               Text(
                 AppStrings.login,
@@ -107,7 +107,7 @@ class LoginPage extends StatelessWidget {
     final cubit = BlocProvider.of<LoginCubit>(context);
     return CustomTextFormField(
       label: AppStrings.username,
-      prefixIcon: AppAssets.scalable.person,
+      prefixIcon: ScalableAsset.person,
       focusNode: cubit.usernameFocus,
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
@@ -123,7 +123,7 @@ class LoginPage extends StatelessWidget {
     final cubit = BlocProvider.of<LoginCubit>(context);
     return CustomTextFormField(
       label: AppStrings.password,
-      prefixIcon: AppAssets.scalable.lock,
+      prefixIcon: ScalableAsset.lock,
       focusNode: cubit.passwordFocus,
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),

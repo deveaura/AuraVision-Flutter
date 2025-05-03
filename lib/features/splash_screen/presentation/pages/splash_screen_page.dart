@@ -80,6 +80,18 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             },
           );
         } else if (state is AuthorizationGranted) {
+          cubit.checkIfDeviceLockIsConfigured();
+        } else if (state is DeviceLockNeeded) {
+          ErrorDialog.show(
+            context,
+            title: AppStrings.securityRequired,
+            description: AppStrings.deviceLockRequired,
+            actionButtonText: AppStrings.retry,
+            onActionButtonPressed: () {
+              cubit.checkIfDeviceLockIsConfigured();
+            },
+          );
+        } else if (state is DeviceLockFound) {
           context.goNamed(AppRoutes.home);
         }
       },

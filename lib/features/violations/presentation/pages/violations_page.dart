@@ -16,16 +16,19 @@ class ViolationsPage extends StatefulWidget {
 }
 
 class _ViolationsPageState extends State<ViolationsPage> {
+  late final ViolationsCubit _cubit;
+
   @override
   void initState() {
     super.initState();
-    context.read<ViolationsCubit>().subscribeToViolationsChannel();
-    context.read<ViolationsCubit>().getDetectedViolationsApi(context);
+    _cubit = context.read<ViolationsCubit>();
+    _cubit.subscribeToViolationsChannel();
+    _cubit.getDetectedViolationsApi(context);
   }
 
   @override
   void dispose() {
-    context.read<ViolationsCubit>().unsubscribeFromViolationsChannel();
+    _cubit.unsubscribeFromViolationsChannel();
     super.dispose();
   }
 

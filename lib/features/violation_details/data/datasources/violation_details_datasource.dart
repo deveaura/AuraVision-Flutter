@@ -24,7 +24,7 @@ class ViolationDetailsDatasource {
         if (images.isNotEmpty)
           'images': List<String>.generate(
             images.length,
-            (index) => base64Encode(images[index]),
+            (index) => 'data:image/jpeg;base64,${base64Encode(images[index])}',
           ),
       },
     );

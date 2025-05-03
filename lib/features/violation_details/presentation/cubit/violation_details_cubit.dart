@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:local_auth/local_auth.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../shared/data/models/violation_model.dart';
+import '../../../../shared/presentation/widgets/error_dialog.dart';
 import '../../data/repositories/violation_details_repository.dart';
 
 part 'violation_details_state.dart';
@@ -19,6 +21,7 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
       super(ViolationDetailsState(violation: violation));
 
   final formKey = GlobalKey<FormBuilderState>();
+  final localAuth = LocalAuthentication();
 
   final _imagePicker = ImagePicker();
   final _repository = ViolationDetailsRepository();
@@ -123,5 +126,48 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
         emit(state.copyWith(status: ViolationDetailsStatus.submitted));
       },
     );
+  }
+
+  Future<bool> checkLocalAuthentication(
+    BuildContext context, {
+    required String localizedReason,
+  }) async {
+    final bool canAuthenticate = await localAuth.isDeviceSupported();
+    if (!canAuthenticate && context.mounted) {
+      // No security set up on device
+      ErrorDialog.show(
+        context,
+        title: AppStrings.securityRequired,
+        description: AppStrings.deviceLockRequired,
+        actionButtonText: AppStrings.retry,
+        onActionButtonPressed: () {
+          checkLocalAuthentication(context, localizedReason: localizedReason);
+        },
+      );
+      return false;
+    }
+
+    bool authenticated = false;
+    try {
+      // Determine available biometrics
+      final available = await localAuth.getAvailableBiometrics();
+      if (available.isNotEmpty) {
+        // Authenticate with biometrics
+        authenticated = await localAuth.authenticate(
+          localizedReason: 'Please authenticate to deny the violation',
+          options: const AuthenticationOptions(biometricOnly: true),
+        );
+      } else {
+        // Fallback to device credentials (PIN, pattern, password)
+        authenticated = await localAuth.authenticate(
+          localizedReason: 'Please authenticate to deny the violation',
+          options: const AuthenticationOptions(biometricOnly: false),
+        );
+      }
+    } catch (e) {
+      // Log auth errors to console
+      debugPrint('Authentication error: $e');
+    }
+    return authenticated;
   }
 }

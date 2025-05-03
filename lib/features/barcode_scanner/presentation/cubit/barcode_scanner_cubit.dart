@@ -9,20 +9,21 @@ part 'barcode_scanner_state.dart';
 
 class BarcodeScannerCubit extends Cubit<BarcodeScannerState> {
   final List<CameraDescription> cameras;
+  final List<String> currentStudentId;
+  BarcodeScannerCubit({required this.cameras, required this.currentStudentId})
+    : super(const BarcodeScannerState()) {
+    _init();
+  }
+
+  bool _isProcessing = false;
   late final CameraController controller;
   late final BarcodeScanner _scanner;
-  bool _isProcessing = false;
   final _orientations = {
     DeviceOrientation.portraitUp: 0,
     DeviceOrientation.landscapeLeft: 90,
     DeviceOrientation.portraitDown: 180,
     DeviceOrientation.landscapeRight: 270,
   };
-
-  BarcodeScannerCubit({required this.cameras})
-    : super(const BarcodeScannerState()) {
-    _init();
-  }
 
   Future<void> _init() async {
     try {
@@ -62,8 +63,11 @@ class BarcodeScannerCubit extends Cubit<BarcodeScannerState> {
       for (final code in barcodes) {
         final value = code.rawValue;
         if (value != null && value.startsWith('20') && value.length == 9) {
-          HapticFeedback.vibrate();
+          // If captured ID is already in the list, skip it
+          if (currentStudentId.contains(value)) return;
+
           await controller.stopImageStream();
+          HapticFeedback.vibrate();
           emit(
             state.copyWith(
               status: BarcodeScannerStatus.found,

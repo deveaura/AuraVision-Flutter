@@ -13,19 +13,13 @@ import '../../data/repositories/violations_repository.dart';
 part 'violations_state.dart';
 
 class ViolationsCubit extends Cubit<ViolationsState> {
-  late final String _channelName;
+  late String _channelName;
   PusherChannel? _violationsChannel;
 
   ViolationsCubit() : super(const ViolationsState());
 
   final _pusherService = getIt.get<PusherService>();
   final _repository = ViolationsRepository();
-
-  @override
-  Future<void> close() async {
-    await unsubscribeFromViolationsChannel();
-    return super.close();
-  }
 
   Future<void> unsubscribeFromViolationsChannel() async {
     if (_violationsChannel != null) {

@@ -40,6 +40,8 @@ class AppStrings {
 
   // Violation details page
   static const violationDetails = "تفاصيل المخالفة";
+  static const confirmationLocalAuth = "قم بتوثيق هويتك لتأكيد المخالفة";
+  static const denyingLocalAuth = "قم بتوثيق هويتك لنفي المخالفة";
 
   // Profile page
   static const concernedParty = "الجهة المعنية";
@@ -63,4 +65,7 @@ class AppStrings {
   static const somethingWentWrong = "حدث خطأ ما";
   static const nothingToShow = "لا يوجد شيء للعرض...";
   static const errorEmpty = "لا يمكن ترك هذا الحقل فارغ";
+  static const securityRequired = "مشكلة في الأمان";
+  static const deviceLockRequired =
+      "يرجى إعداد رمز مرور أو نمط أو بصمة حيوية للجهاز في الإعدادات للمتابعة.";
 }

@@ -62,3 +62,7 @@ final class FormatError extends SplashState {
   @override
   List<Object> get props => [message, ...super.props];
 }
+
+final class DeviceLockFound extends SplashState {}
+
+final class DeviceLockNeeded extends SplashState {}

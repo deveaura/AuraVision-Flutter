@@ -84,9 +84,16 @@ class ViolationDetailsPage extends StatelessWidget {
     return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
       builder: (context, state) {
         return CustomMaterialButton(
-          onPressed: () {
+          onPressed: () async {
+            bool authenticated = await cubit.checkLocalAuthentication(
+              context,
+              localizedReason: AppStrings.confirmationLocalAuth.tr(),
+            );
+
+            if (!authenticated) return;
+
             final success = cubit.validateNotesField();
-            if (!success) return;
+            if (!success || !context.mounted) return;
 
             context.read<ViolationDetailsCubit>().updateViolationStatusApi(
               isConfirmed: true,
@@ -108,9 +115,16 @@ class ViolationDetailsPage extends StatelessWidget {
     return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
       builder: (context, state) {
         return CustomMaterialButton(
-          onPressed: () {
+          onPressed: () async {
+            bool authenticated = await cubit.checkLocalAuthentication(
+              context,
+              localizedReason: AppStrings.denyingLocalAuth.tr(),
+            );
+
+            if (!authenticated) return;
+
             final success = cubit.validateNotesField();
-            if (!success) return;
+            if (!success || !context.mounted) return;
 
             context.read<ViolationDetailsCubit>().updateViolationStatusApi(
               isConfirmed: false,
@@ -178,9 +192,10 @@ class ViolationDetailsPage extends StatelessWidget {
                 ),
                 _buildNotesField(context),
                 15.verticalSpace,
+
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 38.w),
-                  child: _buildStudentInfoInputOptions(context),
+                  child: _buildStudentInfoInputOptions(context, state),
                 ),
                 _StudentsIdsCarousel(),
                 40.verticalSpace,
@@ -202,7 +217,10 @@ class ViolationDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildStudentInfoInputOptions(BuildContext context) {
+  Widget _buildStudentInfoInputOptions(
+    BuildContext context,
+    ViolationDetailsState state,
+  ) {
     return Container(
       height: 47.h,
       clipBehavior: Clip.hardEdge,
@@ -247,7 +265,10 @@ class ViolationDetailsPage extends StatelessWidget {
 
                 final code = await context.pushNamed<String>(
                   AppRoutes.barcodeScanner,
-                  extra: cameras,
+                  extra: {
+                    'cameras': cameras,
+                    'students_info': state.violation.studentsInfo,
+                  },
                 );
                 if (code != null && context.mounted) {
                   context.read<ViolationDetailsCubit>().addStudentInfo(code);
@@ -265,18 +286,9 @@ class ViolationDetailsPage extends StatelessWidget {
               title: AppStrings.captureIdCard,
               asset: ScalableAsset.camera,
               onPressed: () async {
-                final success =
-                    await context
-                        .read<ViolationDetailsCubit>()
-                        .getImageFromCamera();
-
-                if (!success && context.mounted) {
-                  AppToast.show(
-                    context: context,
-                    type: AppToastType.error,
-                    description: AppStrings.unexpectedError,
-                  );
-                }
+                await context
+                    .read<ViolationDetailsCubit>()
+                    .getImageFromCamera();
               },
             ),
           ),

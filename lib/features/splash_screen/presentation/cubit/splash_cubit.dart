@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:local_auth/local_auth.dart';
 
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/utilities/globals.dart';
@@ -166,6 +167,18 @@ class SplashCubit extends Cubit<SplashState> {
 
     if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
       getIt.registerSingleton(channelsModel);
+    }
+  }
+
+  Future<void> checkIfDeviceLockIsConfigured() async {
+    final localAuth = LocalAuthentication();
+    // Check if device has any security (biometrics or device credentials)
+    final bool canAuthenticate = await localAuth.isDeviceSupported();
+    if (!canAuthenticate) {
+      // No security set up on device
+      emit(DeviceLockNeeded());
+    } else {
+      emit(DeviceLockFound());
     }
   }
 }

@@ -57,7 +57,7 @@ class _ViolationInfoRow extends StatelessWidget {
                       pauseBetween: const Duration(seconds: 2),
                       velocity: Velocity(pixelsPerSecond: Offset(45.sp, 0)),
                       intervalSpaces: 20,
-                      fadedBorder: true,
+                      fadedBorder: false,
                       fadedBorderWidth: 0.25,
                       fadeBorderSide:
                           context.locale == AppLocals.arabicLocal

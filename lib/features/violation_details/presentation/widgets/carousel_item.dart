@@ -3,6 +3,7 @@ part of '../pages/violation_details_page.dart';
 class _CarouselItem extends StatelessWidget {
   final Widget child;
   final int index;
+  final bool forceShowControls;
   final VoidCallback onRetakePressed;
   final VoidCallback onDeletePressed;
   const _CarouselItem({
@@ -10,6 +11,7 @@ class _CarouselItem extends StatelessWidget {
     required this.index,
     required this.onRetakePressed,
     required this.onDeletePressed,
+    this.forceShowControls = false,
   });
 
   @override
@@ -20,7 +22,10 @@ class _CarouselItem extends StatelessWidget {
       children: [
         child,
         Offstage(
-          offstage: index + 1 <= cubit.originalStudentInfoLength,
+          offstage:
+              (forceShowControls)
+                  ? false
+                  : index + 1 <= cubit.originalStudentInfoLength,
           child: _buildControlsRow(context),
         ),
       ],

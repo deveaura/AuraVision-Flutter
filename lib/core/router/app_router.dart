@@ -103,9 +103,16 @@ class AppRouter {
         path: '/${AppRoutes.barcodeScanner}',
         name: AppRoutes.barcodeScanner,
         builder: (context, state) {
-          final cameras = state.extra as List<CameraDescription>;
+          final data = state.extra as Map<String, Object>;
+          final cameras =
+              (data['cameras'] as List<Object>).cast<CameraDescription>();
+          final studentsIds = data['students_info'] as List<String>;
           return BlocProvider(
-            create: (context) => BarcodeScannerCubit(cameras: cameras),
+            create:
+                (context) => BarcodeScannerCubit(
+                  cameras: cameras,
+                  currentStudentId: studentsIds,
+                ),
             child: BarcodeScannerPage(),
           );
         },

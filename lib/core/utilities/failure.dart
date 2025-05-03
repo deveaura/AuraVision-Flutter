@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/data/models/channels_credentials_model.dart';
+import '../../shared/data/models/tokens_model.dart';
 import '../constants/app_routes.dart';
 import '../constants/app_strings.dart';
 import 'globals.dart';
@@ -63,8 +65,10 @@ sealed class Failure {
 
   Future<void> resolveUnauthorizedFailure(BuildContext context) async {
     if (this is UnauthorizedError) {
+      await getIt.unregister<TokensModel>();
+      await getIt.unregister<ChannelsCredentialsModel>();
       await getIt.get<FlutterSecureStorage>().deleteAll();
-      if (context.mounted) context.goNamed(AppRoutes.login);
+      if (context.mounted) context.goNamed(AppRoutes.splashScreen);
     }
   }
 }

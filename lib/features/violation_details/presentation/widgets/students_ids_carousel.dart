@@ -123,6 +123,7 @@ class _StudentsIdsCarousel extends StatelessWidget {
   }) {
     return _CarouselItem(
       index: index,
+      forceShowControls: true,
       onRetakePressed: () async {
         final success = await context
             .read<ViolationDetailsCubit>()

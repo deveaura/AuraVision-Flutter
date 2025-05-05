@@ -14,6 +14,7 @@ class AppStrings {
   static const records = "سجلات";
   static const cameras = "كاميرات";
   static const violations = "مخالفات";
+  static const tabAgainToQuit = "اضغط مجدداً للخروج";
 
   // Violations page
   static const violationType = "نوع المخالفة";
@@ -82,6 +83,19 @@ class AppStrings {
   static const concernedParty = "الجهة المعنية";
   static const homeAddress = "عنوان السكن";
   static const phoneNumber = "رقم الموبايل";
+
+  // Settings page
+  static const settings = "الإعدادات";
+  static const theme = "الوضع";
+  static const lightTheme = "وضع فاتح";
+  static const darkTheme = "وضع عاتم";
+  static const appLanguage = "لغة التطبيق";
+  static const arabic = "العربية";
+  static const english = "الإنكليزية";
+  static const logout = "تسجيل الخروج";
+  static const doYouWantLogout = "هل تريد تسجيل الخروج ؟";
+  static const yes = "نعم";
+  static const no = "لا";
 
   // Error & Status strings
   static const success = "تمت العملية";

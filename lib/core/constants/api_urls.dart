@@ -10,6 +10,9 @@ class ApiUrls {
   static const login = "/api/users/auth/login";
   static const sendFcmToken = "/api/users/auth/fcm-token";
 
+  // Settings page
+  static const logout = "/api/users/auth/logout";
+
   // Home page
   static const authorizePusher = "/broadcasting/auth";
   static const camerasByCampus = "/api/cameras/by-campus-area";

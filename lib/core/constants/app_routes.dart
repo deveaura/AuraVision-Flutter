@@ -5,4 +5,5 @@ class AppRoutes {
   static const cameraFeed = 'camera_feed';
   static const violationDetails = 'violation_details';
   static const barcodeScanner = 'barcode_scanner';
+  static const settings = 'settings';
 }

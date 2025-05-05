@@ -8,6 +8,7 @@ import '../../features/cameras/cameras.dart';
 import '../../features/home/home.dart';
 import '../../features/processed_violations/processed_violations.dart';
 import '../../features/profile/profile.dart';
+import '../../features/settings/settings.dart';
 import '../../features/splash_screen/splash_screen.dart';
 import '../../features/violation_details/violation_details.dart';
 import '../../shared/data/models/violation_model.dart';
@@ -60,6 +61,16 @@ class AppRouter {
               child: const HomePage(),
             ),
             routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                name: AppRoutes.settings,
+                pageBuilder: TransitionFactory.fadingPageBuilder(
+                  child: BlocProvider(
+                    create: (context) => SettingsCubit(),
+                    child: SettingsPage(),
+                  ),
+                ),
+              ),
               GoRoute(
                 path: AppRoutes.cameraFeed,
                 name: AppRoutes.cameraFeed,

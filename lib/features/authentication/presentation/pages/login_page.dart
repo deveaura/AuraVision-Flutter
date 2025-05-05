@@ -27,7 +27,12 @@ class LoginPage extends StatelessWidget {
           child: Column(
             children: [
               40.verticalSpace,
-              Image.asset(RasterAsset.appLogo, height: 100.h),
+              Image.asset(
+                (Theme.of(context).brightness == Brightness.light)
+                    ? RasterAsset.appLogoLight
+                    : RasterAsset.appLogoDark,
+                height: 100.h,
+              ),
               70.verticalSpace,
               Text(
                 AppStrings.login,

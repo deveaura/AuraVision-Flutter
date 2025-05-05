@@ -35,8 +35,8 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             description: AppStrings.networkError,
             actionButtonText: AppStrings.retry,
             onActionButtonPressed: () {
-              context.pop();
               cubit.checkConnectivity();
+              context.pop();
             },
           );
         } else if (state is InternetConnected) {
@@ -47,8 +47,8 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             description: AppStrings.serverConnectionError,
             actionButtonText: AppStrings.retry,
             onActionButtonPressed: () {
-              context.pop();
               cubit.checkServerConnection();
+              context.pop();
             },
           );
         } else if (state is ServerConnected) {
@@ -99,7 +99,12 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
         resizeToAvoidBottomInset: false,
         body: Container(
           alignment: Alignment.center,
-          child: Image.asset(RasterAsset.appLogo, width: 221.w),
+          child: Image.asset(
+            (Theme.of(context).brightness == Brightness.light)
+                ? RasterAsset.appLogoLight
+                : RasterAsset.appLogoDark,
+            width: 221.w,
+          ),
         ),
       ),
     );

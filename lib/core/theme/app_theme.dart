@@ -6,6 +6,9 @@ class AppTheme {
   static const String cairo = "Cairo";
   static const String candal = "Candal";
 
+  static const String assetPath =
+      "assets/fonts/Cairo-VariableFont_slnt,wght.ttf";
+
   static ThemeData _theme(Locale locale) {
     return ThemeData(fontFamily: cairo, useMaterial3: true);
   }

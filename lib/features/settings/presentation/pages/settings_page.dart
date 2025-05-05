@@ -1,0 +1,222 @@
+import 'package:auravision/core/utilities/globals.dart';
+import 'package:auravision/shared/presentation/widgets/custom_app_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/app_locals.dart';
+import '../../../../core/constants/app_routes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_styles.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/tokens_model.dart';
+import '../../../../shared/presentation/cubit/theme/theme_cubit.dart';
+import '../../../../shared/presentation/widgets/app_toast.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../cubit/settings_cubit.dart';
+import '../widgets/confirmation_dialog.dart';
+
+part '../widgets/custom_radio_list_tile.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            CustomAppBar(title: AppStrings.settings),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    60.verticalSpace,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.sp),
+                      child: _buildSectionHeader(
+                        context,
+                        title: AppStrings.theme.tr(),
+                        icon: Icons.contrast,
+                      ),
+                    ),
+                    20.verticalSpace,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.sp),
+                      child: _buildThemeRadioButtons(),
+                    ),
+                    40.verticalSpace,
+                    Divider(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outline.withValues(alpha: 0.5),
+                      thickness: 1.sp,
+                    ),
+                    20.verticalSpace,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.sp),
+                      child: _buildSectionHeader(
+                        context,
+                        title: AppStrings.appLanguage.tr(),
+                        icon: Icons.language,
+                      ),
+                    ),
+                    20.verticalSpace,
+                    _buildLanguageRadioButtons(context),
+                    40.verticalSpace,
+                    Divider(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outline.withValues(alpha: 0.5),
+                      thickness: 1.sp,
+                    ),
+                    20.verticalSpace,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 5.sp),
+                      child: _buildLogoutButton(context),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 30.sp, color: Theme.of(context).colorScheme.onSurface),
+        SizedBox(width: 10.sp),
+        Text(
+          "$title :",
+          style: AppStyles.f25w700.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildThemeRadioButtons() {
+    return BlocBuilder<ThemeCubit, ThemeState>(
+      builder: (context, state) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _CustomRadioListTile<ThemeMode>(
+              value: ThemeMode.light,
+              groupValue: state.themeMode,
+              title: AppStrings.lightTheme,
+              onChanged:
+                  (value) => context.read<ThemeCubit>().setThemeMode(false),
+            ),
+            _CustomRadioListTile<ThemeMode>(
+              value: ThemeMode.dark,
+              groupValue: state.themeMode,
+              title: AppStrings.darkTheme,
+              onChanged:
+                  (value) => context.read<ThemeCubit>().setThemeMode(true),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLanguageRadioButtons(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _CustomRadioListTile<Locale>(
+          value: AppLocals.arabicLocal,
+          groupValue: context.locale,
+          title: AppStrings.arabic,
+          onChanged:
+              (value) async => await _changeLanguage(context, value: value!),
+        ),
+        _CustomRadioListTile<Locale>(
+          value: AppLocals.englishLocal,
+          groupValue: context.locale,
+          title: AppStrings.english,
+          onChanged:
+              (value) async => await _changeLanguage(context, value: value!),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _changeLanguage(
+    BuildContext context, {
+    required Locale value,
+  }) async {
+    LoadingDialog.show(context, color: Theme.of(context).colorScheme.surface);
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (context.mounted) {
+      await context.setLocale(value);
+    }
+    if (context.mounted) {
+      context.goNamed(AppRoutes.splashScreen);
+    }
+  }
+
+  Widget _buildLogoutButton(BuildContext context) {
+    return BlocListener<SettingsCubit, SettingsState>(
+      listener: (context, state) async {
+        if (state.status == SettingsStatus.success) {
+          await getIt.unregister<TokensModel>();
+          await getIt.unregister<ChannelsCredentialsModel>();
+          await getIt.get<FlutterSecureStorage>().deleteAll();
+          if (context.mounted) context.goNamed(AppRoutes.splashScreen);
+        } else if (state.status == SettingsStatus.error) {
+          AppToast.show(
+            context: context,
+            type: AppToastType.error,
+            description: AppStrings.somethingWentWrong.tr(),
+          );
+        }
+      },
+      child: ListTile(
+        onTap: () {
+          ConfirmationDialog.show(
+            context,
+            title: AppStrings.doYouWantLogout,
+            onConfirmPressed: () async {
+              await context.read<SettingsCubit>().logoutApi();
+            },
+            onDenyPressed: () => context.pop(),
+          );
+        },
+        leading: Padding(
+          padding: EdgeInsets.only(top: 5.sp),
+          child: Icon(
+            Icons.logout,
+            size: 30.sp,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        title: Row(
+          children: [
+            // SizedBox(width: 10.sp),
+            Text(
+              AppStrings.logout,
+              style: AppStyles.f25w700.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ).tr(),
+          ],
+        ),
+      ),
+    );
+  }
+}

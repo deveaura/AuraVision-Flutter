@@ -42,7 +42,8 @@ class ScalableAsset {
 }
 
 class RasterAsset {
-  static const appLogo = "$_baseImagesPath/app_logo.png";
+  static const appLogoLight = "$_baseImagesPath/app_logo_light.png";
+  static const appLogoDark = "$_baseImagesPath/app_logo_dark.png";
   static const mockCameraView = "$_baseImagesPath/mock_camera_view.jpg";
 }
 

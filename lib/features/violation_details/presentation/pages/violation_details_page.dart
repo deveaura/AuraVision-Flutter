@@ -25,9 +25,9 @@ import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../violations/presentation/cubit/violations_cubit.dart';
 import '../cubit/violation_details_cubit.dart';
+import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 
 part '../widgets/carousel_item.dart';
-part '../widgets/custom_app_bar.dart';
 part '../widgets/students_ids_carousel.dart';
 part '../widgets/video_player.dart';
 part '../widgets/violation_info_row.dart';
@@ -57,7 +57,7 @@ class ViolationDetailsPage extends StatelessWidget {
           },
           child: Column(
             children: [
-              _CustomAppBar(),
+              CustomAppBar(title: AppStrings.violationDetails),
               5.verticalSpace,
               if (videoUrl != null)
                 _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),

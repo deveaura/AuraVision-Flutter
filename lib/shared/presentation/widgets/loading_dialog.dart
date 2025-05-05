@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoadingDialog extends StatelessWidget {
-  const LoadingDialog({super.key});
+  final double? size;
+  const LoadingDialog({super.key, this.size});
 
   static Future<void> show(BuildContext context, {Color? color}) async {
     showDialog(
@@ -23,8 +24,8 @@ class LoadingDialog extends StatelessWidget {
     return Center(
       child: CircularProgressIndicator(
         color: Theme.of(context).colorScheme.primary,
-        constraints: BoxConstraints.tight(Size.square(50.r)),
-        strokeWidth: 4.sp,
+        constraints: BoxConstraints.tight(Size.square(size ?? 50.r)),
+        strokeWidth: (size == null) ? 4.sp : (size! / 12).sp,
       ),
     );
   }

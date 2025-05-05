@@ -9,7 +9,7 @@ import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../records/presentation/pages/records_page.dart';
+import '../../../processed_violations/presentation/pages/processed_violations_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/custom_app_bar.dart';

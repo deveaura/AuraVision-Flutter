@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,6 +8,7 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../shared/data/models/violation_model.dart';
+import '../../../../shared/data/models/violation_types_enum.dart';
 
 class ViolationListItem extends StatelessWidget {
   final ViolationModel violation;
@@ -75,14 +77,16 @@ class ViolationListItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          "${AppStrings.violationType}:",
+          "${AppStrings.violationType.tr()}:",
           style: AppStyles.f18w700.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         10.horizontalSpace,
         Text(
-          violation.id.toString(),
+          ViolationTypes.values
+              .firstWhere((element) => element.id == violation.violationTypeId)
+              .name,
           style: AppStyles.f18w400.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -96,18 +100,21 @@ class ViolationListItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          "${AppStrings.priority}:",
+          "${AppStrings.priority.tr()}:",
           style: AppStyles.f18w700.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         40.horizontalSpace,
         Text(
-          violation.violationType.priority,
+          ViolationTypes.values
+              .firstWhere((element) => element.id == violation.violationTypeId)
+              .priority
+              .name,
           style: AppStyles.f18w400.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),
-        ),
+        ).tr(),
       ],
     );
   }
@@ -117,7 +124,7 @@ class ViolationListItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          violation.camera.name,
+          violation.camera!.name,
           style: AppStyles.f18w400.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),

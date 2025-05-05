@@ -23,7 +23,9 @@ class _CarouselItem extends StatelessWidget {
         child,
         Offstage(
           offstage:
-              (forceShowControls)
+              (!cubit.isViolationPending())
+                  ? true
+                  : (forceShowControls)
                   ? false
                   : index + 1 <= cubit.originalStudentInfoLength,
           child: _buildControlsRow(context),

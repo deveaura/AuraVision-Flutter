@@ -17,10 +17,12 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
+import '../../../../shared/data/models/violation_types_enum.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
+import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../violations/presentation/cubit/violations_cubit.dart';
 import '../cubit/violation_details_cubit.dart';
 
@@ -35,7 +37,7 @@ class ViolationDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final videoUrl = context.select<ViolationDetailsCubit, String>(
+    final videoUrl = context.select<ViolationDetailsCubit, String?>(
       (value) => value.state.violation.videoUrl,
     );
     return Scaffold(
@@ -57,20 +59,22 @@ class ViolationDetailsPage extends StatelessWidget {
             children: [
               _CustomAppBar(),
               5.verticalSpace,
-              _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),
+              if (videoUrl != null)
+                _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),
               10.verticalSpace,
               Expanded(child: _buildDetailsScrollView()),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 50.w),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildConfirmButton(context),
-                    20.horizontalSpace,
-                    _buildDenyButton(context),
-                  ],
+              if (context.read<ViolationDetailsCubit>().isViolationPending())
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 50.w),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildConfirmButton(context),
+                      20.horizontalSpace,
+                      _buildDenyButton(context),
+                    ],
+                  ),
                 ),
-              ),
               20.verticalSpace,
             ],
           ),
@@ -150,18 +154,35 @@ class ViolationDetailsPage extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: EdgeInsetsDirectional.only(start: 38.w),
+                  padding: EdgeInsetsDirectional.only(start: 38.w, end: 5.w),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _ViolationInfoRow(
                         title: "${AppStrings.violationType.tr()}:",
-                        value: state.violation.violationType.name,
+                        value:
+                            ViolationTypes.values
+                                .firstWhere(
+                                  (element) =>
+                                      element.id ==
+                                      state.violation.violationTypeId,
+                                )
+                                .name
+                                .tr(),
                         asset: ScalableAsset.banned,
                       ),
                       _ViolationInfoRow(
                         title: "${AppStrings.priority.tr()}:",
-                        value: state.violation.violationType.priority,
+                        value:
+                            ViolationTypes.values
+                                .firstWhere(
+                                  (element) =>
+                                      element.id ==
+                                      state.violation.violationTypeId,
+                                )
+                                .priority
+                                .name
+                                .tr(),
                         asset: ScalableAsset.priority,
                       ),
                       _ViolationInfoRow(
@@ -171,16 +192,16 @@ class ViolationDetailsPage extends StatelessWidget {
                       ),
                       _ViolationInfoRow(
                         title: "${AppStrings.location.tr()}:",
-                        value: state.violation.camera.description,
+                        value: state.violation.camera!.description,
                         asset: ScalableAsset.location,
                       ),
                       _ViolationInfoRow(
                         title: "${AppStrings.camera.tr()}:",
-                        value: state.violation.camera.name,
+                        value: state.violation.camera!.name,
                         asset: ScalableAsset.surveillanceCamera,
                         onValuePressed: () {
                           final cameraUrl =
-                              'rtsp://${state.violation.camera.ip}:${state.violation.camera.port}/h264_ulaw.sdp';
+                              'rtsp://${state.violation.camera!.ip}:${state.violation.camera!.port}/h264_ulaw.sdp';
                           context.pushNamed(
                             AppRoutes.cameraFeed,
                             queryParameters: {'camera_url': cameraUrl},
@@ -190,13 +211,14 @@ class ViolationDetailsPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                _buildNotesField(context),
+                _buildNotesField(context, state),
                 15.verticalSpace,
 
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 38.w),
-                  child: _buildStudentInfoInputOptions(context, state),
-                ),
+                if (context.read<ViolationDetailsCubit>().isViolationPending())
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 38.w),
+                    child: _buildStudentInfoInputOptions(context, state),
+                  ),
                 _StudentsIdsCarousel(),
                 40.verticalSpace,
               ],
@@ -207,14 +229,41 @@ class ViolationDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildNotesField(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 38.w),
-      child: FormBuilder(
-        key: context.read<ViolationDetailsCubit>().formKey,
-        child: CustomTextFormField(label: AppStrings.notes),
-      ),
-    );
+  Widget _buildNotesField(BuildContext context, ViolationDetailsState state) {
+    if (context.read<ViolationDetailsCubit>().isViolationPending()) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 38.w),
+        child: FormBuilder(
+          key: context.read<ViolationDetailsCubit>().formKey,
+          child: CustomTextFormField(label: AppStrings.notes),
+        ),
+      );
+    } else {
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 38.w, vertical: 10.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "${AppStrings.notes}:",
+              style: AppStyles.f20w400.copyWith(
+                decoration: TextDecoration.underline,
+                decorationColor: Theme.of(context).colorScheme.primary,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+            Text(
+              state.violation.notes ?? AppStrings.nothingToShow,
+              style: AppStyles.f16w400.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   Widget _buildStudentInfoInputOptions(

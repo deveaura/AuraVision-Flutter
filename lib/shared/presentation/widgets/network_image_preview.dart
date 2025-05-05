@@ -8,11 +8,14 @@ class NetworkImagePreview extends StatelessWidget {
     super.key,
     required this.imageUrl,
     this.width,
+    this.height,
+    this.borderRadius,
     this.fit = BoxFit.contain,
   });
 
-  final double? width;
   final String imageUrl;
+  final double? width, height;
+  final BorderRadius? borderRadius;
   final BoxFit fit;
 
   @override
@@ -21,12 +24,19 @@ class NetworkImagePreview extends StatelessWidget {
       imageUrl: imageUrl,
       fit: fit,
       width: width,
+      height: height,
       placeholder:
           (context, url) => Shimmer.fromColors(
             baseColor: Theme.of(context).colorScheme.surfaceContainer,
             highlightColor: Theme.of(context).colorScheme.primaryContainer,
             direction: ShimmerDirection.ltr,
-            child: Container(color: Colors.transparent),
+            child: Container(
+              clipBehavior: Clip.hardEdge,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: borderRadius,
+              ),
+            ),
           ),
       errorWidget: (context, url, error) {
         return Center(

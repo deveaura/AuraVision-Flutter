@@ -1,48 +1,23 @@
 import 'dart:convert';
 
-import '../../../core/constants/app_assets.dart';
 import 'camera_model.dart';
 import 'image_model.dart';
 import '../../../features/violations/data/models/violation_type_model.dart';
-
-enum ViolationTypes {
-  fighting(id: 1, asset: ScalableAsset.fighting),
-  knife(id: 2, asset: ScalableAsset.knife),
-  weapon(id: 3, asset: ScalableAsset.weapon),
-  smoking(id: 4, asset: ScalableAsset.smoking),
-  vaping(id: 5, asset: ScalableAsset.vaping),
-  alcohol(id: 6, asset: ScalableAsset.alcohol),
-  theft(id: 7, asset: ScalableAsset.theft),
-  sexualBehavior(id: 8, asset: ScalableAsset.sexualBehavior),
-  idViolation(id: 9, asset: ScalableAsset.idCard),
-  inappropriateClothing(id: 10, asset: ScalableAsset.clothes),
-  foodAndDrinks(id: 11, asset: ScalableAsset.foodAndDrinks),
-  ignoringSecurityInstructions(id: 12, asset: ScalableAsset.securityGuard),
-  securityReluctance(id: 13, asset: ScalableAsset.confused),
-  unauthorizedAccess(id: 14, asset: ScalableAsset.banned),
-  cheating(id: 15, asset: ScalableAsset.exam),
-  other(id: 16, asset: ScalableAsset.other);
-
-  const ViolationTypes({required this.id, required this.asset});
-
-  final int id;
-  final String asset;
-}
 
 class ViolationModel {
   final int id;
   final int? userId;
   final int campusAreaId;
-  final int cameraId;
+  final int? cameraId;
   final int violationTypeId;
   final String status;
   final String? notes;
   final List<String> studentsInfo;
-  final String videoUrl;
+  final String? videoUrl;
   final String detectedBy;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final CameraModel camera;
+  final CameraModel? camera;
   final ViolationTypeModel violationType;
   final List<ImageModel> images;
 
@@ -119,7 +94,8 @@ class ViolationModel {
     detectedBy: json["detected_by"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
-    camera: CameraModel.fromMap(json["camera"]),
+    camera:
+        (json["camera"] == null) ? null : CameraModel.fromMap(json["camera"]),
     violationType: ViolationTypeModel.fromMap(json["violation_type"]),
     images:
         (json["images"] == null)
@@ -142,7 +118,7 @@ class ViolationModel {
     "detected_by": detectedBy,
     "created_at": createdAt.toIso8601String(),
     "updated_at": updatedAt.toIso8601String(),
-    "camera": camera.toMap(),
+    "camera": camera?.toMap(),
     "violation_type": violationType.toMap(),
     "images": List<dynamic>.from(images.map((x) => x)),
   };

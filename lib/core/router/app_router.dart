@@ -6,6 +6,7 @@ import '../../features/authentication/authentication.dart';
 import '../../features/barcode_scanner/barcode_scanner.dart';
 import '../../features/cameras/cameras.dart';
 import '../../features/home/home.dart';
+import '../../features/processed_violations/processed_violations.dart';
 import '../../features/profile/profile.dart';
 import '../../features/splash_screen/splash_screen.dart';
 import '../../features/violation_details/violation_details.dart';
@@ -46,6 +47,7 @@ class AppRouter {
                 BlocProvider(create: (context) => HomeCubit()),
                 BlocProvider(create: (context) => ViolationsCubit()),
                 BlocProvider(create: (context) => CamerasCubit()),
+                BlocProvider(create: (context) => ProcessedViolationsCubit()),
                 BlocProvider(create: (context) => ProfileCubit()),
               ],
               child: child,

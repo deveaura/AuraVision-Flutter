@@ -26,6 +26,10 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
   final _imagePicker = ImagePicker();
   final _repository = ViolationDetailsRepository();
 
+  bool isViolationPending() {
+    return state.violation.status == "pending";
+  }
+
   /// Image Picker function to get image from camera, if [index] isn't null, image there will
   /// be replaced instead of adding a new one
   Future<bool> getImageFromCamera([int? index]) async {

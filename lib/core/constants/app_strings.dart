@@ -38,10 +38,45 @@ class AppStrings {
   // Cameras page
   static const floor = "طابق";
 
+  // Violation types
+  static const fighting = "مشاجرة";
+  static const knife = "حيازة سلاح أبيض";
+  static const weapon = "حيازة سلاح ناري";
+  static const smoking = "تدخين";
+  static const vaping = "تدخين إلكتروني";
+  static const alcohol = "مشروبات روحية";
+  static const theft = "سرقة";
+  static const sexualBehavior = "سلوك غير لائق";
+  static const idViolation = "لا بطاقة جامعية";
+  static const inappropriateClothing = "لباس غير لائق";
+  static const foodAndDrinks = "مشروبات وأطعمة";
+  static const ignoringSecurityInstructions = "تجاهل تعليمات";
+  static const securityReluctance = "إثارة قلق أمني";
+  static const unauthorizedAccess = "تجاوز للصلاحيات";
+  static const cheating = "غش";
+  static const other = "غير ذلك";
+
+  // Violation priorities
+  static const priorityLow = "منخفضة";
+  static const priorityMedium = "متوسطة";
+  static const priorityHigh = "عالية";
+  static const priorityVeryHigh = "عالية جداً";
+
+  // Violation time filter
+  static const today = "اليوم";
+  static const thisWeek = "هذا الأسبوع";
+  static const thisMonth = "هذا الشهر";
+  static const thisYear = "هذا العام";
+
   // Violation details page
   static const violationDetails = "تفاصيل المخالفة";
   static const confirmationLocalAuth = "قم بتوثيق هويتك لتأكيد المخالفة";
   static const denyingLocalAuth = "قم بتوثيق هويتك لنفي المخالفة";
+
+  // Processed violations page
+  static const filtering = "الفلترة";
+  static const time = "الوقت";
+  static const noNotes = "لا يوجد ملاحظات مسجلة.";
 
   // Profile page
   static const concernedParty = "الجهة المعنية";

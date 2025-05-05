@@ -9,11 +9,32 @@ class _StudentsIdsCarousel extends StatelessWidget {
       builder: (context, state) {
         final List<Widget> carouselItems = [];
 
-        for (var i = 0; i < state.violation.studentsInfo.length; i++) {
+        for (var i = 0; i < (state.violation.studentsInfo.length); i++) {
           carouselItems.add(_buildUniversityId(context, state, index: i));
         }
-        for (var i = 0; i < state.images.length; i++) {
-          carouselItems.add(_buildPersonalIdImage(context, state, index: i));
+
+        if (context.read<ViolationDetailsCubit>().isViolationPending()) {
+          for (var i = 0; i < state.images.length; i++) {
+            carouselItems.add(
+              _buildPersonalIdImage(
+                context,
+                state,
+                isNetworkImage: false,
+                index: i,
+              ),
+            );
+          }
+        } else {
+          for (var i = 0; i < state.violation.images.length; i++) {
+            carouselItems.add(
+              _buildPersonalIdImage(
+                context,
+                state,
+                isNetworkImage: true,
+                index: i,
+              ),
+            );
+          }
         }
 
         return SizedBox(
@@ -24,6 +45,7 @@ class _StudentsIdsCarousel extends StatelessWidget {
                   : (carouselItems.length == 1)
                   ? _buildWidgetForOneItem(context, child: carouselItems.first)
                   : CarouselView(
+                    reverse: true,
                     elevation: 10,
                     itemExtent: 300.w,
                     shrinkExtent: 300.w,
@@ -38,6 +60,9 @@ class _StudentsIdsCarousel extends StatelessWidget {
                         color: Theme.of(context).colorScheme.outline,
                       ),
                       borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    controller: CarouselController(
+                      initialItem: carouselItems.length - 1,
                     ),
                     children: carouselItems,
                   ),
@@ -119,6 +144,7 @@ class _StudentsIdsCarousel extends StatelessWidget {
   Widget _buildPersonalIdImage(
     BuildContext context,
     ViolationDetailsState state, {
+    required bool isNetworkImage,
     required int index,
   }) {
     return _CarouselItem(
@@ -155,12 +181,19 @@ class _StudentsIdsCarousel extends StatelessWidget {
         color: Theme.of(
           context,
         ).colorScheme.primaryContainer.withValues(alpha: 0.4),
-        child: Image.memory(
-          state.images[index],
-          fit: BoxFit.contain,
-          width: double.infinity,
-          height: double.infinity,
-        ),
+        child:
+            (isNetworkImage)
+                ? NetworkImagePreview(
+                  imageUrl:
+                      "${ApiUrls.baseApiUrl}${state.violation.images[index].url}",
+                  borderRadius: BorderRadius.circular(20.r),
+                )
+                : Image.memory(
+                  state.images[index],
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
       ),
     );
   }

@@ -37,8 +37,8 @@ class CameraListItem extends StatelessWidget {
       ),
       child: MaterialButton(
         onPressed: () {
-          // final cameraUrl = 'rtsp://${camera.ip}:${camera.port}/h264_ulaw.sdp';
-          final cameraUrl = 'rtsp://192.168.1.104:8080/h264_ulaw.sdp';
+          final cameraUrl = 'rtsp://${camera.ip}:${camera.port}/h264_ulaw.sdp';
+          // final cameraUrl = 'rtsp://192.168.1.104:8080/h264_ulaw.sdp';
           context.pushNamed(
             AppRoutes.cameraFeed,
             queryParameters: {'camera_url': cameraUrl},

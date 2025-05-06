@@ -15,7 +15,7 @@ class ViolationDetailsDatasource {
     List<Uint8List> images,
   ) async {
     await ApiService.patch(
-      url: '${ApiUrls.detectedViolations}/${violation.id}',
+      url: '${ApiUrls.violations}/${violation.id}',
       authToken: getIt.get<TokensModel>().accessToken,
       data: {
         'status': (isConfirmed) ? 'confirmed' : 'disclaimed',

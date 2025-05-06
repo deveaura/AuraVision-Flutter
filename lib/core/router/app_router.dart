@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/authentication/authentication.dart';
 import '../../features/barcode_scanner/barcode_scanner.dart';
 import '../../features/cameras/cameras.dart';
+import '../../features/create_violation/create_violation.dart';
 import '../../features/home/home.dart';
 import '../../features/notifications/notifications.dart';
 import '../../features/processed_violations/processed_violations.dart';
@@ -62,6 +63,16 @@ class AppRouter {
               child: const HomePage(),
             ),
             routes: [
+              GoRoute(
+                path: AppRoutes.createViolation,
+                name: AppRoutes.createViolation,
+                pageBuilder: TransitionFactory.fadingPageBuilder(
+                  child: BlocProvider(
+                    create: (context) => CreateViolationCubit(),
+                    child: CreateViolationPage(),
+                  ),
+                ),
+              ),
               GoRoute(
                 path: AppRoutes.settings,
                 name: AppRoutes.settings,

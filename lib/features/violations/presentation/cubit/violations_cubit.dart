@@ -14,6 +14,8 @@ part 'violations_state.dart';
 class ViolationsCubit extends Cubit<ViolationsState> {
   ViolationsCubit() : super(const ViolationsState());
 
+  final scrollController = ScrollController();
+
   final _pusherService = getIt.get<PusherService>();
   final _repository = ViolationsRepository();
 
@@ -56,6 +58,11 @@ class ViolationsCubit extends Cubit<ViolationsState> {
         ..insert(0, violation);
       emit(
         state.copyWith(status: ViolationsStatus.loaded, violations: updated),
+      );
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOut,
       );
     } catch (e) {
       debugPrint(e.toString());

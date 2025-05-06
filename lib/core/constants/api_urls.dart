@@ -16,7 +16,6 @@ class ApiUrls {
   // Home page
   static const authorizePusher = "/broadcasting/auth";
   static const camerasByCampus = "/api/cameras/by-campus-area";
-  static const detectedViolations = "/api/violations";
   static const userProfile = "/api/users/profiles";
   static const processedViolationsHistory =
       "/api/violations/processed-violations/history";
@@ -25,4 +24,7 @@ class ApiUrls {
   static const personalNotifications = "/api/notifications/my-notifications";
   static const campusNotifications =
       "/api/notifications/my-campusArea-notifications";
+
+  // Shared urls
+  static const violations = "/api/violations";
 }

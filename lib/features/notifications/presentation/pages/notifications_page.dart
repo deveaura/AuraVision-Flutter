@@ -114,8 +114,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
           cubit.getNotificationsApi();
         }
       },
-      buildWhen:
-          (_, current) => current.status == NotificationsStatus.viewModeChanged,
       builder: (context, state) {
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -125,12 +123,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
               width: 100.sp,
               child: _buildMaterialButton(
                 context,
-                onPressed: () {
-                  cubit.setViewMode(
-                    mode: NotificationsViewMode.campus,
-                    currentHomePage: currentHomePage,
-                  );
-                },
+                onPressed:
+                    (state.status == NotificationsStatus.loading ||
+                            state.status == NotificationsStatus.loadingMore)
+                        ? null
+                        : () {
+                          cubit.setViewMode(
+                            mode: NotificationsViewMode.campus,
+                            currentHomePage: currentHomePage,
+                          );
+                        },
                 label: AppStrings.public,
                 isSelected: state.viewMode == NotificationsViewMode.campus,
               ),
@@ -141,12 +143,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
               width: 100.sp,
               child: _buildMaterialButton(
                 context,
-                onPressed: () {
-                  cubit.setViewMode(
-                    mode: NotificationsViewMode.personal,
-                    currentHomePage: currentHomePage,
-                  );
-                },
+                onPressed:
+                    (state.status == NotificationsStatus.loading ||
+                            state.status == NotificationsStatus.loadingMore)
+                        ? null
+                        : () {
+                          cubit.setViewMode(
+                            mode: NotificationsViewMode.personal,
+                            currentHomePage: currentHomePage,
+                          );
+                        },
                 label: AppStrings.private,
                 isSelected: state.viewMode == NotificationsViewMode.personal,
               ),
@@ -159,16 +165,21 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Widget _buildMaterialButton(
     BuildContext context, {
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     required String label,
     required bool isSelected,
   }) {
     return MaterialButton(
       onPressed: onPressed,
+      onLongPress: null,
       elevation: 5,
       color:
           (isSelected)
               ? Theme.of(context).colorScheme.onSurface
+              : Theme.of(context).colorScheme.surfaceContainer,
+      disabledColor:
+          (isSelected)
+              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
               : Theme.of(context).colorScheme.surfaceContainer,
       padding: EdgeInsets.symmetric(vertical: 15.sp, horizontal: 25.sp),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),

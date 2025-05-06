@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -32,14 +33,24 @@ part '../widgets/students_ids_carousel.dart';
 part '../widgets/video_player.dart';
 part '../widgets/violation_info_row.dart';
 
-class ViolationDetailsPage extends StatelessWidget {
+class ViolationDetailsPage extends StatefulWidget {
   const ViolationDetailsPage({super.key});
 
   @override
+  State<ViolationDetailsPage> createState() => _ViolationDetailsPageState();
+}
+
+class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
+  late final ViolationDetailsCubit cubit;
+  @override
+  void initState() {
+    super.initState();
+    cubit = BlocProvider.of<ViolationDetailsCubit>(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final videoUrl = context.select<ViolationDetailsCubit, String?>(
-      (value) => value.state.violation.videoUrl,
-    );
+    final videoUrl = cubit.state.violation.videoUrl;
     return Scaffold(
       body: SafeArea(
         child: BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
@@ -63,7 +74,7 @@ class ViolationDetailsPage extends StatelessWidget {
                 _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),
               10.verticalSpace,
               Expanded(child: _buildDetailsScrollView()),
-              if (context.read<ViolationDetailsCubit>().isViolationPending())
+              if (cubit.isViolationPending())
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 50.w),
                   child: Row(
@@ -99,11 +110,9 @@ class ViolationDetailsPage extends StatelessWidget {
             final success = cubit.validateNotesField();
             if (!success || !context.mounted) return;
 
-            context.read<ViolationDetailsCubit>().updateViolationStatusApi(
-              isConfirmed: true,
-            );
+            cubit.updateViolationStatusApi(isConfirmed: true);
           },
-          height: 50,
+          height: 50.sp,
           label: AppStrings.confirm,
           labelStyle: AppStyles.f18w800.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
@@ -130,11 +139,9 @@ class ViolationDetailsPage extends StatelessWidget {
             final success = cubit.validateNotesField();
             if (!success || !context.mounted) return;
 
-            context.read<ViolationDetailsCubit>().updateViolationStatusApi(
-              isConfirmed: false,
-            );
+            cubit.updateViolationStatusApi(isConfirmed: false);
           },
-          height: 50,
+          height: 50.sp,
           label: AppStrings.deny,
           labelStyle: AppStyles.f18w800.copyWith(
             color: Theme.of(context).colorScheme.surface,
@@ -214,7 +221,7 @@ class ViolationDetailsPage extends StatelessWidget {
                 _buildNotesField(context, state),
                 15.verticalSpace,
 
-                if (context.read<ViolationDetailsCubit>().isViolationPending())
+                if (cubit.isViolationPending())
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 38.w),
                     child: _buildStudentInfoInputOptions(context, state),
@@ -230,12 +237,15 @@ class ViolationDetailsPage extends StatelessWidget {
   }
 
   Widget _buildNotesField(BuildContext context, ViolationDetailsState state) {
-    if (context.read<ViolationDetailsCubit>().isViolationPending()) {
+    if (cubit.isViolationPending()) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 38.w),
         child: FormBuilder(
-          key: context.read<ViolationDetailsCubit>().formKey,
-          child: CustomTextFormField(label: AppStrings.notes),
+          key: cubit.formKey,
+          child: CustomTextFormField(
+            label: AppStrings.notes,
+            validator: FormBuilderValidators.required(),
+          ),
         ),
       );
     } else {
@@ -320,7 +330,7 @@ class ViolationDetailsPage extends StatelessWidget {
                   },
                 );
                 if (code != null && context.mounted) {
-                  context.read<ViolationDetailsCubit>().addStudentInfo(code);
+                  cubit.addStudentInfo(code);
                 }
               },
             ),

@@ -21,8 +21,8 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
       super(ViolationDetailsState(violation: violation));
 
   final formKey = GlobalKey<FormBuilderState>();
-  final localAuth = LocalAuthentication();
 
+  final _localAuth = LocalAuthentication();
   final _imagePicker = ImagePicker();
   final _repository = ViolationDetailsRepository();
 
@@ -136,7 +136,7 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
     BuildContext context, {
     required String localizedReason,
   }) async {
-    final bool canAuthenticate = await localAuth.isDeviceSupported();
+    final bool canAuthenticate = await _localAuth.isDeviceSupported();
     if (!canAuthenticate && context.mounted) {
       // No security set up on device
       ErrorDialog.show(
@@ -154,16 +154,16 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
     bool authenticated = false;
     try {
       // Determine available biometrics
-      final available = await localAuth.getAvailableBiometrics();
+      final available = await _localAuth.getAvailableBiometrics();
       if (available.isNotEmpty) {
         // Authenticate with biometrics
-        authenticated = await localAuth.authenticate(
+        authenticated = await _localAuth.authenticate(
           localizedReason: 'Please authenticate to deny the violation',
           options: const AuthenticationOptions(biometricOnly: true),
         );
       } else {
         // Fallback to device credentials (PIN, pattern, password)
-        authenticated = await localAuth.authenticate(
+        authenticated = await _localAuth.authenticate(
           localizedReason: 'Please authenticate to deny the violation',
           options: const AuthenticationOptions(biometricOnly: false),
         );

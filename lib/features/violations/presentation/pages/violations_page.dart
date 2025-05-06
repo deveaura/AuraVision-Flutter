@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
@@ -34,6 +37,20 @@ class _ViolationsPageState extends State<ViolationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    return Stack(
+      alignment: AlignmentDirectional.bottomEnd,
+      children: [
+        _buildPageContent(),
+        PositionedDirectional(
+          end: 15.w,
+          bottom: 20.h,
+          child: _buildCreateViolationButton(context),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPageContent() {
     return BlocBuilder<ViolationsCubit, ViolationsState>(
       builder: (context, state) {
         if (state.status == ViolationsStatus.loading) {
@@ -41,6 +58,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
         } else if (state.status == ViolationsStatus.loaded &&
             state.violations.isNotEmpty) {
           return ListView.builder(
+            controller: _cubit.scrollController,
             itemCount: state.violations.length,
             itemBuilder: (context, index) {
               return ViolationListItem(violation: state.violations[index]);
@@ -69,6 +87,19 @@ class _ViolationsPageState extends State<ViolationsPage> {
           );
         }
       },
+    );
+  }
+
+  Widget _buildCreateViolationButton(BuildContext context) {
+    return FloatingActionButton(
+      onPressed: () => context.goNamed(AppRoutes.createViolation),
+      backgroundColor: Theme.of(context).colorScheme.onSurface,
+      shape: CircleBorder(),
+      child: Icon(
+        Icons.add,
+        size: 50.sp,
+        color: Theme.of(context).colorScheme.surface,
+      ),
     );
   }
 }

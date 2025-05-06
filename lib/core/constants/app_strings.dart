@@ -102,6 +102,11 @@ class AppStrings {
   static const public = "عامة";
   static const private = "خاصة";
 
+  // Create violations page
+  static const addViolation = "إضافة مخالفة";
+  static const errorSelectAType = "يجب تحديد نوع المخالفة";
+  static const errorInputAnyInfo = "يجب ادخال معلومات طالب واحد على الأقل";
+
   // Error & Status strings
   static const success = "تمت العملية";
   static const errorOccurred = "حدث خطأ!";

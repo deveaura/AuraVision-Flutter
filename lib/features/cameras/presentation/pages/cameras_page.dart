@@ -1,4 +1,3 @@
-import 'package:auravision/core/utilities/globals.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/cameras_cubit.dart';
 import '../widgets/camera_list_item.dart';

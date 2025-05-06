@@ -1,9 +1,9 @@
-import 'package:auravision/core/utilities/failure.dart';
-import 'package:auravision/features/splash_screen/data/datasources/splash_datasource.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/utilities/failure.dart';
+import '../datasources/splash_datasource.dart';
 import '../models/refresh_token_model.dart';
 import '../models/server_up_model.dart';
 

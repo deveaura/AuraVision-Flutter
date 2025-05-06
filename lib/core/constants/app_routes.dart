@@ -6,4 +6,5 @@ class AppRoutes {
   static const violationDetails = 'violation_details';
   static const barcodeScanner = 'barcode_scanner';
   static const settings = 'settings';
+  static const notifications = 'notifications';
 }

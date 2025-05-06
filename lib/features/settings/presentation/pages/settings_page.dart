@@ -1,5 +1,3 @@
-import 'package:auravision/core/utilities/globals.dart';
-import 'package:auravision/shared/presentation/widgets/custom_app_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,10 +9,12 @@ import '../../../../core/constants/app_locals.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/channels_credentials_model.dart';
 import '../../../../shared/data/models/tokens_model.dart';
 import '../../../../shared/presentation/cubit/theme/theme_cubit.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
+import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/settings_cubit.dart';
 import '../widgets/confirmation_dialog.dart';

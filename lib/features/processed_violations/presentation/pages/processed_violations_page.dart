@@ -1,4 +1,5 @@
-import 'package:auravision/shared/presentation/widgets/fade_shader_mask.dart';
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +17,7 @@ import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/time_filter_types_enum.dart';
 import '../../../../shared/data/models/violation_model.dart';
 import '../../../../shared/data/models/violation_types_enum.dart';
+import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/processed_violations_cubit.dart';
 

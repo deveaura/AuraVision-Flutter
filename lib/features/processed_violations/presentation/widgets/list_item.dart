@@ -64,9 +64,9 @@ class _ListItem extends StatelessWidget {
                       ).tr(),
                       Builder(
                         builder: (context) {
-                          final formattedDate = formatDate(violation.updatedAt);
                           return Text(
-                            formattedDate,
+                            violation.humanizedTime,
+                            textDirection: ui.TextDirection.ltr,
                             style: AppStyles.f18w700.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),

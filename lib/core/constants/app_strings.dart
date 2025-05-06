@@ -97,6 +97,11 @@ class AppStrings {
   static const yes = "نعم";
   static const no = "لا";
 
+  // Notifications page
+  static const notifications = "الإشعارات";
+  static const public = "عامة";
+  static const private = "خاصة";
+
   // Error & Status strings
   static const success = "تمت العملية";
   static const errorOccurred = "حدث خطأ!";

@@ -6,6 +6,7 @@ import '../../features/authentication/authentication.dart';
 import '../../features/barcode_scanner/barcode_scanner.dart';
 import '../../features/cameras/cameras.dart';
 import '../../features/home/home.dart';
+import '../../features/notifications/notifications.dart';
 import '../../features/processed_violations/processed_violations.dart';
 import '../../features/profile/profile.dart';
 import '../../features/settings/settings.dart';
@@ -68,6 +69,16 @@ class AppRouter {
                   child: BlocProvider(
                     create: (context) => SettingsCubit(),
                     child: SettingsPage(),
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.notifications,
+                name: AppRoutes.notifications,
+                pageBuilder: TransitionFactory.fadingPageBuilder(
+                  child: BlocProvider(
+                    create: (context) => NotificationsCubit(),
+                    child: NotificationsPage(),
                   ),
                 ),
               ),

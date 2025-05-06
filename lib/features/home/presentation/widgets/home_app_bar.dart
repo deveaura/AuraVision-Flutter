@@ -13,7 +13,7 @@ class _HomeAppBar extends StatelessWidget {
           children: [
             _buildCustomIconButton(
               context,
-              onPressed: () {},
+              onPressed: () => context.goNamed(AppRoutes.notifications),
               asset: ScalableAsset.notification,
             ),
             Expanded(

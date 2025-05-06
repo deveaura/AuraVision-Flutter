@@ -2,7 +2,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
 import '../../../../core/services/pusher_service.dart';
 import '../../../../core/utilities/globals.dart';
@@ -13,18 +12,15 @@ import '../../data/repositories/violations_repository.dart';
 part 'violations_state.dart';
 
 class ViolationsCubit extends Cubit<ViolationsState> {
-  late String _channelName;
-  PusherChannel? _violationsChannel;
-
   ViolationsCubit() : super(const ViolationsState());
 
   final _pusherService = getIt.get<PusherService>();
   final _repository = ViolationsRepository();
 
+  late String _channelName;
+
   Future<void> unsubscribeFromViolationsChannel() async {
-    if (_violationsChannel != null) {
-      await _pusherService.pusher.unsubscribe(channelName: _channelName);
-    }
+    await _pusherService.unsubscribeFromChannel(_channelName);
   }
 
   Future<void> subscribeToViolationsChannel() async {
@@ -34,8 +30,8 @@ class ViolationsCubit extends Cubit<ViolationsState> {
       _channelName = 'private-campusArea.$campusAreaId';
 
       // subscribe to the private channel & bind your event callback
-      _violationsChannel = await _pusherService.pusher.subscribe(
-        channelName: _channelName,
+      await _pusherService.subscribeToChannel(
+        _channelName,
         onEvent: _onViolationCreated,
       );
     } catch (e) {
@@ -51,6 +47,7 @@ class ViolationsCubit extends Cubit<ViolationsState> {
 
   dynamic _onViolationCreated(dynamic event) {
     if (event.data == null || event.data.isEmpty) return;
+    if (event.eventName == "notification.created") return;
 
     try {
       // event.data comes in as the raw JSON string payload

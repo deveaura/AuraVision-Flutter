@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:auravision/core/constants/api_urls.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/constants/api_urls.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/tokens_model.dart';

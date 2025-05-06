@@ -2,29 +2,36 @@ part of 'home_cubit.dart';
 
 enum HomeStatus { initial, pageChanged, connecting, connected, error }
 
+enum CurrentHomePage {
+  pendingViolations,
+  cameras,
+  processedViolations,
+  profile,
+}
+
 final class HomeState extends Equatable {
   final HomeStatus status;
-  final int selectedPage;
+  final CurrentHomePage currentPage;
   final String? errorMessage;
 
   const HomeState({
     this.status = HomeStatus.initial,
-    this.selectedPage = 0,
+    this.currentPage = CurrentHomePage.pendingViolations,
     this.errorMessage,
   });
 
   HomeState copyWith({
     HomeStatus? status,
-    int? selectedPage,
+    CurrentHomePage? currentPage,
     String? errorMessage,
   }) {
     return HomeState(
       status: status ?? this.status,
-      selectedPage: selectedPage ?? this.selectedPage,
+      currentPage: currentPage ?? this.currentPage,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [status, selectedPage, errorMessage];
+  List<Object?> get props => [status, currentPage, errorMessage];
 }

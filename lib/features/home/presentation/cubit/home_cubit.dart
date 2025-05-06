@@ -20,10 +20,8 @@ class HomeCubit extends Cubit<HomeState> {
     return super.close();
   }
 
-  void changePage(int newIndex) {
-    emit(
-      state.copyWith(status: HomeStatus.pageChanged, selectedPage: newIndex),
-    );
+  void changePage(CurrentHomePage newPage) {
+    emit(state.copyWith(status: HomeStatus.pageChanged, currentPage: newPage));
   }
 
   Future<void> connectTopicAndPusher() async {

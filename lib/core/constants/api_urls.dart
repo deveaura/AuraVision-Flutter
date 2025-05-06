@@ -20,4 +20,9 @@ class ApiUrls {
   static const userProfile = "/api/users/profiles";
   static const processedViolationsHistory =
       "/api/violations/processed-violations/history";
+
+  // Notifications page
+  static const personalNotifications = "/api/notifications/my-notifications";
+  static const campusNotifications =
+      "/api/notifications/my-campusArea-notifications";
 }

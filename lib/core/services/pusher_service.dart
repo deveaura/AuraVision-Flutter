@@ -13,6 +13,7 @@ class PusherService {
   late PusherChannelsFlutter pusher;
   late PusherChannel campusBroadcastChannel;
   late PusherChannel personalChannel;
+  final Set<String> _subscribedChannels = {};
 
   final _repository = SharedRepository();
 
@@ -33,17 +34,30 @@ class PusherService {
       onAuthorizer: instance.onAuthorizer,
     );
 
-    // TODO
-    /*  
-        private-user.{user_id}  // subscribe private pusher in the personal notification
-        
-      */
     return instance;
+  }
+
+  Future<void> subscribeToChannel(
+    String channelName, {
+    Function(dynamic)? onEvent,
+  }) async {
+    if (!_subscribedChannels.contains(channelName)) {
+      await pusher.subscribe(channelName: channelName, onEvent: onEvent);
+      _subscribedChannels.add(channelName);
+    } else {
+      if (kDebugMode) debugPrint('Already subscribed to $channelName');
+    }
+  }
+
+  Future<void> unsubscribeFromChannel(String channelName) async {
+    if (_subscribedChannels.contains(channelName)) {
+      await pusher.unsubscribe(channelName: channelName);
+      _subscribedChannels.remove(channelName);
+    }
   }
 
   void onEvent(PusherEvent event) {
     if (kDebugMode) debugPrint("onEvent: $event");
-    if (event.eventName == "violation.created") {}
   }
 
   void onError(String message, int? code, dynamic error) {

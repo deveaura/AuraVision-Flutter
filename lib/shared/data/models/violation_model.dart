@@ -17,6 +17,7 @@ class ViolationModel {
   final String detectedBy;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String humanizedTime;
   final CameraModel? camera;
   final ViolationTypeModel violationType;
   final List<ImageModel> images;
@@ -34,6 +35,7 @@ class ViolationModel {
     required this.detectedBy,
     required this.createdAt,
     required this.updatedAt,
+    required this.humanizedTime,
     required this.camera,
     required this.violationType,
     required this.images,
@@ -52,6 +54,7 @@ class ViolationModel {
     String? detectedBy,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? humanizedTime,
     CameraModel? camera,
     ViolationTypeModel? violationType,
     List<ImageModel>? images,
@@ -68,6 +71,7 @@ class ViolationModel {
     detectedBy: detectedBy ?? this.detectedBy,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    humanizedTime: humanizedTime ?? this.humanizedTime,
     camera: camera ?? this.camera,
     violationType: violationType ?? this.violationType,
     images: images ?? this.images,
@@ -94,6 +98,7 @@ class ViolationModel {
     detectedBy: json["detected_by"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
+    humanizedTime: json["humanized_time"],
     camera:
         (json["camera"] == null) ? null : CameraModel.fromMap(json["camera"]),
     violationType: ViolationTypeModel.fromMap(json["violation_type"]),
@@ -118,6 +123,7 @@ class ViolationModel {
     "detected_by": detectedBy,
     "created_at": createdAt.toIso8601String(),
     "updated_at": updatedAt.toIso8601String(),
+    "humanized_time": humanizedTime,
     "camera": camera?.toMap(),
     "violation_type": violationType.toMap(),
     "images": List<dynamic>.from(images.map((x) => x)),

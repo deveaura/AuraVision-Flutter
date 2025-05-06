@@ -35,7 +35,7 @@ class _NavigationBarItem extends StatelessWidget {
           return AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child:
-                (state.selectedPage == index)
+                (state.currentPage.index == index)
                     ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

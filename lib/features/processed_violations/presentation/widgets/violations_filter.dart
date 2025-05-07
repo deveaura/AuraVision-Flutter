@@ -11,74 +11,109 @@ class _ViolationsFilter extends StatelessWidget {
       padding: EdgeInsetsDirectional.only(start: 25.w),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () {
-              _FilterBottomSheet.show(context).then((_) {
-                if (cubit.state.status ==
-                        ProcessedViolationsStatus.timeFiltersChange ||
-                    cubit.state.status ==
-                        ProcessedViolationsStatus.typeFiltersChange) {
-                  cubit.getProcessedViolationsApi();
-                }
-              });
-            },
-            style: ButtonStyle(
-              padding: WidgetStatePropertyAll(EdgeInsets.zero),
-              visualDensity: VisualDensity.compact,
-            ),
-            icon: SvgPicture.asset(
-              ScalableAsset.filter,
-              height: 30.sp,
-              width: 30.sp,
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.onSurface,
-                BlendMode.srcIn,
-              ),
-            ),
-          ),
-          Expanded(
-            child: ValueListenableBuilder(
-              valueListenable: _FilterBottomSheet.isSheetOpen,
-              builder: (context, isOpen, _) {
-                return BlocBuilder<
-                  ProcessedViolationsCubit,
-                  ProcessedViolationsState
-                >(
-                  buildWhen: (_, current) => !isOpen,
-                  builder:
-                      (context, state) => Row(
-                        children: [
-                          15.horizontalSpace,
-                          if (state.activeTypeFilter != null)
-                            _FilterButton(
-                              onPressed: () {
-                                cubit.updateViolationTypesFilter(
-                                  filter: state.activeTypeFilter!,
-                                );
-                              },
-                              isBottomSheetMode: false,
-                              label: state.activeTypeFilter!.name,
-                            ),
-                          10.horizontalSpace,
-                          if (state.activeTimeFilter != null)
-                            _FilterButton(
-                              // TODO: logic is bad and needs some work
-                              onPressed: () {
-                                cubit.updateTimeFilter(
-                                  filter: state.activeTimeFilter!,
-                                );
-                              },
-                              isBottomSheetMode: false,
-                              label: state.activeTimeFilter!.name,
-                            ),
-                        ],
-                      ),
-                );
-              },
-            ),
-          ),
+          _buildFilterButton(context, cubit),
+          Expanded(child: _buildFiltersRow(cubit)),
         ],
       ),
     );
   }
+
+  Widget _buildFilterButton(
+    BuildContext context,
+    ProcessedViolationsCubit cubit,
+  ) {
+    return BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
+      builder: (context, state) {
+        return IconButton(
+          onPressed:
+              isDisabled(state) ? null : () => _FilterBottomSheet.show(context),
+          style: ButtonStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.zero),
+            visualDensity: VisualDensity.compact,
+          ),
+          icon: SvgPicture.asset(
+            ScalableAsset.filter,
+            height: 30.sp,
+            width: 30.sp,
+            colorFilter: ColorFilter.mode(
+              Theme.of(context).colorScheme.onSurface,
+              BlendMode.srcIn,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFiltersRow(ProcessedViolationsCubit cubit) {
+    return BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
+      buildWhen:
+          (prev, curr) =>
+              (prev.status == ProcessedViolationsStatus.filterChange) &&
+              (curr.status == ProcessedViolationsStatus.loading),
+      builder:
+          (context, state) => Row(
+            children: [
+              15.horizontalSpace,
+              if (state.activeTypeFilter != null) _buildTypeFilter(cubit),
+              10.horizontalSpace,
+              if (state.activeTimeFilter != null) _buildTimeFilter(cubit),
+            ],
+          ),
+    );
+  }
+
+  Widget _buildTypeFilter(ProcessedViolationsCubit cubit) {
+    return BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
+      buildWhen:
+          (_, current) =>
+              !(current.status == ProcessedViolationsStatus.filterChange &&
+                  current.isSheetOpen),
+      builder: (context, state) {
+        return _FilterButton(
+          onPressed:
+              isDisabled(state)
+                  ? null
+                  : () async {
+                    cubit.updateViolationTypesFilter(
+                      filter: state.activeTypeFilter!,
+                      isSheetOpen: false,
+                    );
+                    await cubit.getProcessedViolationsApi();
+                  },
+          isBottomSheetMode: false,
+          label: state.activeTypeFilter!.name,
+        );
+      },
+    );
+  }
+
+  Widget _buildTimeFilter(ProcessedViolationsCubit cubit) {
+    return BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
+      buildWhen:
+          (_, current) =>
+              !(current.status == ProcessedViolationsStatus.filterChange &&
+                  current.isSheetOpen),
+      builder: (context, state) {
+        return _FilterButton(
+          onPressed:
+              isDisabled(state)
+                  ? null
+                  : () async {
+                    cubit.updateTimeFilter(
+                      filter: state.activeTimeFilter!,
+                      isSheetOpen: false,
+                    );
+                    await cubit.getProcessedViolationsApi();
+                  },
+          isBottomSheetMode: false,
+          label: state.activeTimeFilter!.name,
+        );
+      },
+    );
+  }
+
+  bool isDisabled(ProcessedViolationsState state) =>
+      (state.status == ProcessedViolationsStatus.loading ||
+          state.status == ProcessedViolationsStatus.loadingMore);
 }

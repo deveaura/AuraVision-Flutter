@@ -197,24 +197,26 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                         value: formatDate(state.violation.createdAt),
                         asset: ScalableAsset.calender,
                       ),
-                      _ViolationInfoRow(
-                        title: "${AppStrings.location.tr()}:",
-                        value: state.violation.camera!.description,
-                        asset: ScalableAsset.location,
-                      ),
-                      _ViolationInfoRow(
-                        title: "${AppStrings.camera.tr()}:",
-                        value: state.violation.camera!.name,
-                        asset: ScalableAsset.surveillanceCamera,
-                        onValuePressed: () {
-                          final cameraUrl =
-                              'rtsp://${state.violation.camera!.ip}:${state.violation.camera!.port}/h264_ulaw.sdp';
-                          context.pushNamed(
-                            AppRoutes.cameraFeed,
-                            queryParameters: {'camera_url': cameraUrl},
-                          );
-                        },
-                      ),
+                      if (state.violation.camera != null) ...[
+                        _ViolationInfoRow(
+                          title: "${AppStrings.location.tr()}:",
+                          value: state.violation.camera!.description,
+                          asset: ScalableAsset.location,
+                        ),
+                        _ViolationInfoRow(
+                          title: "${AppStrings.camera.tr()}:",
+                          value: state.violation.camera!.name,
+                          asset: ScalableAsset.surveillanceCamera,
+                          onValuePressed: () {
+                            final cameraUrl =
+                                'rtsp://${state.violation.camera!.ip}:${state.violation.camera!.port}/h264_ulaw.sdp';
+                            context.pushNamed(
+                              AppRoutes.cameraFeed,
+                              queryParameters: {'camera_url': cameraUrl},
+                            );
+                          },
+                        ),
+                      ],
                     ],
                   ),
                 ),

@@ -64,7 +64,7 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           ViolationsPage(),
                           CamerasPage(),
-                          RecordsPage(),
+                          ProcessedViolationsPage(),
                           ProfilePage(),
                         ],
                       ),

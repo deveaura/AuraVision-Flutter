@@ -5,8 +5,7 @@ enum ProcessedViolationsStatus {
   loading,
   loaded,
   error,
-  typeFiltersChange,
-  timeFiltersChange,
+  filterChange,
   loadingMore,
 }
 
@@ -14,6 +13,7 @@ final class ProcessedViolationsState extends Equatable {
   final ProcessedViolationsStatus status;
   final ProcessedViolationsModel? model;
   final bool hasMoreData;
+  final bool isSheetOpen;
   final ViolationTypes? activeTypeFilter;
   final TimeFilterTypes? activeTimeFilter;
   final String? errorMessage;
@@ -22,6 +22,7 @@ final class ProcessedViolationsState extends Equatable {
     required this.status,
     required this.model,
     required this.hasMoreData,
+    required this.isSheetOpen,
     required this.activeTypeFilter,
     required this.activeTimeFilter,
     required this.errorMessage,
@@ -32,6 +33,7 @@ final class ProcessedViolationsState extends Equatable {
       status: ProcessedViolationsStatus.initial,
       model: null,
       hasMoreData: false,
+      isSheetOpen: false,
       activeTypeFilter: null,
       activeTimeFilter: null,
       errorMessage: null,
@@ -42,6 +44,7 @@ final class ProcessedViolationsState extends Equatable {
     ProcessedViolationsStatus? status,
     ProcessedViolationsModel? model,
     bool? hasMoreData,
+    bool? isSheetOpen,
     ViolationTypes? activeTypeFilter,
     TimeFilterTypes? activeTimeFilter,
     String? errorMessage,
@@ -54,6 +57,7 @@ final class ProcessedViolationsState extends Equatable {
         status: status ?? this.status,
         model: model ?? this.model,
         hasMoreData: hasMoreData ?? this.hasMoreData,
+        isSheetOpen: isSheetOpen ?? this.isSheetOpen,
         activeTypeFilter: activeTypeFilter,
         activeTimeFilter: activeTimeFilter ?? this.activeTimeFilter,
         errorMessage: errorMessage ?? this.errorMessage,
@@ -67,6 +71,7 @@ final class ProcessedViolationsState extends Equatable {
         status: status ?? this.status,
         model: model ?? this.model,
         hasMoreData: hasMoreData ?? this.hasMoreData,
+        isSheetOpen: isSheetOpen ?? this.isSheetOpen,
         activeTypeFilter: activeTypeFilter ?? this.activeTypeFilter,
         activeTimeFilter: activeTimeFilter,
         errorMessage: errorMessage ?? this.errorMessage,
@@ -76,6 +81,7 @@ final class ProcessedViolationsState extends Equatable {
       status: status ?? this.status,
       model: model ?? this.model,
       hasMoreData: hasMoreData ?? this.hasMoreData,
+      isSheetOpen: isSheetOpen ?? this.isSheetOpen,
       activeTypeFilter: activeTypeFilter ?? this.activeTypeFilter,
       activeTimeFilter: activeTimeFilter ?? this.activeTimeFilter,
       errorMessage: errorMessage ?? this.errorMessage,

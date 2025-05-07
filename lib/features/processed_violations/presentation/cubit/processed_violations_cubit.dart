@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/data/models/time_filter_types_enum.dart';
@@ -14,29 +13,28 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
 
   final _repository = ProcessedViolationsRepository();
 
-  // Variables for pagination
-  final scrollController = ScrollController();
-
-  @override
-  Future<void> close() {
-    scrollController.dispose();
-    return super.close();
-  }
-
-  void updateViolationTypesFilter({required ViolationTypes filter}) {
+  void updateViolationTypesFilter({
+    required ViolationTypes filter,
+    required bool isSheetOpen,
+  }) {
     emit(
       state.copyWith(
-        status: ProcessedViolationsStatus.typeFiltersChange,
+        status: ProcessedViolationsStatus.filterChange,
         activeTypeFilter: filter,
+        isSheetOpen: isSheetOpen,
       ),
     );
   }
 
-  void updateTimeFilter({required TimeFilterTypes filter}) {
+  void updateTimeFilter({
+    required TimeFilterTypes filter,
+    required bool isSheetOpen,
+  }) {
     emit(
       state.copyWith(
-        status: ProcessedViolationsStatus.timeFiltersChange,
+        status: ProcessedViolationsStatus.filterChange,
         activeTimeFilter: filter,
+        isSheetOpen: isSheetOpen,
       ),
     );
   }
@@ -86,7 +84,11 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
     await Future.delayed(const Duration(milliseconds: 300));
     final result =
         await _repository
-            .getProcessedViolations(nextUrl: currentModel.nextPageUrl!)
+            .getProcessedViolations(
+              nextUrl: currentModel.nextPageUrl!,
+              time: state.activeTimeFilter?.value,
+              violationTypeId: state.activeTypeFilter?.id,
+            )
             .run();
 
     result.fold(
@@ -112,16 +114,5 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
         );
       },
     );
-  }
-
-  // Setup scroll controller to detect when we need to load more
-  void setupScrollListener() {
-    scrollController.addListener(() {
-      if (scrollController.position.pixels >=
-          scrollController.position.maxScrollExtent - 100) {
-        if (state.status == ProcessedViolationsStatus.loadingMore) return;
-        loadMoreProducts();
-      }
-    });
   }
 }

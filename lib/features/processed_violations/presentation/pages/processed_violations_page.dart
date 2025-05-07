@@ -26,97 +26,123 @@ part '../widgets/filter_bottom_sheet.dart';
 part '../widgets/filter_button.dart';
 part '../widgets/violations_filter.dart';
 
-class RecordsPage extends StatefulWidget {
-  const RecordsPage({super.key});
+class ProcessedViolationsPage extends StatefulWidget {
+  const ProcessedViolationsPage({super.key});
 
   @override
-  State<RecordsPage> createState() => _RecordsPageState();
+  State<ProcessedViolationsPage> createState() =>
+      _ProcessedViolationsPageState();
 }
 
-class _RecordsPageState extends State<RecordsPage> {
+class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
+  final scrollController = ScrollController();
+  late final ProcessedViolationsCubit cubit;
+
   @override
   void initState() {
     super.initState();
-    final cubit = BlocProvider.of<ProcessedViolationsCubit>(context);
+    cubit = BlocProvider.of<ProcessedViolationsCubit>(context);
     cubit.getProcessedViolationsApi();
-    cubit.setupScrollListener();
+    setupScrollListener();
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  // Setup scroll controller to detect when we need to load more
+  void setupScrollListener() {
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >=
+          scrollController.position.maxScrollExtent - 100) {
+        if (cubit.state.status == ProcessedViolationsStatus.loadingMore) return;
+        cubit.loadMoreProducts();
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
-      buildWhen:
-          (_, current) => current.isAnyOf([
-            (state) => state.status == ProcessedViolationsStatus.loading,
-            (state) => state.status == ProcessedViolationsStatus.loadingMore,
-            (state) => state.status == ProcessedViolationsStatus.loaded,
-            (state) => state.status == ProcessedViolationsStatus.error,
-          ]),
-      builder: (context, state) {
-        if (state.status == ProcessedViolationsStatus.loading) {
-          return LoadingDialog();
-        } else if (state.status == ProcessedViolationsStatus.error) {
-          return Center(
-            child:
-                Text(
-                  AppStrings.somethingWentWrong,
-                  style: AppStyles.f20w400.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ).tr(),
-          );
-        } else {
-          if (state.model!.violations.isEmpty) {
-            return Center(
-              child:
-                  Text(
-                    AppStrings.nothingToShow,
-                    style: AppStyles.f20w400.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ).tr(),
-            );
-          } else {
-            return _buildPageContent(context, state);
-          }
-        }
-      },
-    );
-  }
-}
-
-Widget _buildPageContent(BuildContext context, ProcessedViolationsState state) {
-  return Column(
-    children: [
-      _ViolationsFilter(),
-      Expanded(
-        child: FadeShaderMask(
-          tileMode: TileMode.mirror,
-          child: CustomScrollView(
-            controller: context.select(
-              (ProcessedViolationsCubit cubit) => cubit.scrollController,
-            ),
-            slivers: [
-              SliverToBoxAdapter(child: 20.verticalSpace),
-              SliverList.builder(
-                addAutomaticKeepAlives: false,
-                itemCount: state.model!.violations.length,
-                itemBuilder: (context, index) {
-                  return _ListItem(violation: state.model!.violations[index]);
-                },
-              ),
-              if (state.status == ProcessedViolationsStatus.loadingMore)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20.h),
-                    child: LoadingDialog(size: 30.r),
-                  ),
-                ),
-              SliverToBoxAdapter(child: 30.verticalSpace),
-            ],
+    return Column(
+      children: [
+        _ViolationsFilter(),
+        Expanded(
+          child: BlocBuilder<
+            ProcessedViolationsCubit,
+            ProcessedViolationsState
+          >(
+            buildWhen:
+                (_, current) => current.isAnyOf([
+                  (state) => state.status == ProcessedViolationsStatus.loading,
+                  (state) =>
+                      state.status == ProcessedViolationsStatus.loadingMore,
+                  (state) => state.status == ProcessedViolationsStatus.loaded,
+                  (state) => state.status == ProcessedViolationsStatus.error,
+                ]),
+            builder: (context, state) {
+              if (state.status == ProcessedViolationsStatus.loading) {
+                return LoadingDialog();
+              } else if (state.status == ProcessedViolationsStatus.error) {
+                return Center(
+                  child:
+                      Text(
+                        AppStrings.somethingWentWrong,
+                        style: AppStyles.f20w400.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ).tr(),
+                );
+              } else {
+                if (state.model!.violations.isEmpty) {
+                  return Center(
+                    child:
+                        Text(
+                          AppStrings.nothingToShow,
+                          style: AppStyles.f20w400.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ).tr(),
+                  );
+                } else {
+                  return _buildPageContent(context, state);
+                }
+              }
+            },
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildPageContent(
+    BuildContext context,
+    ProcessedViolationsState state,
+  ) {
+    return FadeShaderMask(
+      tileMode: TileMode.mirror,
+      child: CustomScrollView(
+        controller: scrollController,
+        slivers: [
+          SliverToBoxAdapter(child: 20.verticalSpace),
+          SliverList.builder(
+            addAutomaticKeepAlives: false,
+            itemCount: state.model!.violations.length,
+            itemBuilder: (context, index) {
+              return _ListItem(violation: state.model!.violations[index]);
+            },
+          ),
+          if (state.status == ProcessedViolationsStatus.loadingMore)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 20.h),
+                child: LoadingDialog(size: 30.r),
+              ),
+            ),
+          SliverToBoxAdapter(child: 30.verticalSpace),
+        ],
       ),
-    ],
-  );
+    );
+  }
 }

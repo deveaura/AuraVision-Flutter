@@ -171,7 +171,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }) {
     return MaterialButton(
       onPressed: onPressed,
-      onLongPress: null,
       elevation: 5,
       color:
           (isSelected)

@@ -1,13 +1,9 @@
 part of '../pages/processed_violations_page.dart';
 
-class _FilterBottomSheet extends StatelessWidget {
+class _FilterBottomSheet extends StatefulWidget {
   const _FilterBottomSheet();
 
-  static final ValueNotifier<bool> isSheetOpen = ValueNotifier(false);
-
   static Future<void> show(BuildContext context) async {
-    isSheetOpen.value = true;
-
     await showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -22,7 +18,25 @@ class _FilterBottomSheet extends StatelessWidget {
       useSafeArea: true,
       constraints: BoxConstraints.loose(Size.fromHeight(650.h)),
       builder: (context) => _FilterBottomSheet(),
-    ).then((_) => isSheetOpen.value = false);
+    );
+  }
+
+  @override
+  State<_FilterBottomSheet> createState() => _FilterBottomSheetState();
+}
+
+class _FilterBottomSheetState extends State<_FilterBottomSheet> {
+  late final ProcessedViolationsCubit cubit;
+  @override
+  void initState() {
+    super.initState();
+    cubit = BlocProvider.of<ProcessedViolationsCubit>(context);
+  }
+
+  @override
+  void dispose() {
+    cubit.getProcessedViolationsApi();
+    super.dispose();
   }
 
   @override
@@ -79,16 +93,14 @@ class _FilterBottomSheet extends StatelessWidget {
             BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
               buildWhen:
                   (_, current) =>
-                      current.status ==
-                      ProcessedViolationsStatus.typeFiltersChange,
+                      current.status == ProcessedViolationsStatus.filterChange,
               builder: (context, state) {
                 return _FilterButton(
                   onPressed: () {
-                    context
-                        .read<ProcessedViolationsCubit>()
-                        .updateViolationTypesFilter(
-                          filter: ViolationTypes.values[index],
-                        );
+                    cubit.updateViolationTypesFilter(
+                      filter: ViolationTypes.values[index],
+                      isSheetOpen: true,
+                    );
                   },
                   isSelected:
                       state.activeTypeFilter == ViolationTypes.values[index],
@@ -110,13 +122,13 @@ class _FilterBottomSheet extends StatelessWidget {
             BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
               buildWhen:
                   (_, current) =>
-                      current.status ==
-                      ProcessedViolationsStatus.timeFiltersChange,
+                      current.status == ProcessedViolationsStatus.filterChange,
               builder: (context, state) {
                 return _FilterButton(
                   onPressed: () {
-                    context.read<ProcessedViolationsCubit>().updateTimeFilter(
+                    cubit.updateTimeFilter(
                       filter: TimeFilterTypes.values[index],
+                      isSheetOpen: true,
                     );
                   },
                   isSelected:

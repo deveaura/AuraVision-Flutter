@@ -2,7 +2,7 @@ part of '../pages/processed_violations_page.dart';
 
 class _FilterButton extends StatelessWidget {
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isSelected;
   final bool isBottomSheetMode;
   final String? asset;
@@ -26,7 +26,11 @@ class _FilterButton extends StatelessWidget {
                 ? (isSelected)
                     ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.surfaceContainer
-                : Theme.of(context).colorScheme.onSurface,
+                : (onPressed != null)
+                ? Theme.of(context).colorScheme.onSurface
+                : Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(

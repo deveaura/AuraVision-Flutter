@@ -38,6 +38,8 @@ class AppStrings {
 
   // Cameras page
   static const floor = "طابق";
+  static const search = "ابحث";
+  static const all = "الكل";
 
   // Violation types
   static const fighting = "مشاجرة";

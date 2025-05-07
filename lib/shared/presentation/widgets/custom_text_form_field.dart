@@ -21,9 +21,12 @@ class CustomTextFormField extends StatefulWidget {
   final Widget? suffixIcon;
   final Color? prefixIconColor;
   final TextInputType? keyboardType;
+  final InputDecoration? inputDecoration;
   final String? Function(String? value)? validator;
   final void Function()? onTap;
+  final void Function(PointerDownEvent event)? onTapOutside;
   final void Function(String? value)? onSubmitted;
+  final void Function(String? value)? onChanged;
   final List<TextInputFormatter>? inputFormatters;
   const CustomTextFormField({
     super.key,
@@ -35,11 +38,14 @@ class CustomTextFormField extends StatefulWidget {
     this.obscureText = false,
     this.prefixIcon,
     this.prefixIconColor,
+    this.inputDecoration,
     this.suffixIcon,
     this.keyboardType,
     this.validator,
     this.onTap,
+    this.onTapOutside,
     this.onSubmitted,
+    this.onChanged,
     this.inputFormatters,
   });
 
@@ -67,59 +73,69 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         validator: widget.validator,
         inputFormatters: widget.inputFormatters,
         onTap: widget.onTap,
+        onTapOutside: widget.onTapOutside,
         onSubmitted: widget.onSubmitted,
-        decoration: AppInputDecoration(context).copyWith(
-          hintText:
-              (widget.labelMode == LabelMode.hintText)
-                  ? widget.label.tr()
-                  : null,
-          labelText:
-              (widget.labelMode == LabelMode.labelText)
-                  ? widget.label.tr()
-                  : null,
-          prefixIconConstraints: BoxConstraints.loose(Size(50.sp, 25.sp)),
-          prefixIcon:
-              (widget.prefixIcon == null)
-                  ? null
-                  : Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: 24.sp,
-                      end: 5.sp,
-                    ),
-                    child: SvgPicture.asset(
-                      widget.prefixIcon!,
-                      height: 20.sp,
-                      width: 20.sp,
-                      colorFilter: ColorFilter.mode(
-                        widget.prefixIconColor ??
-                            Theme.of(context).colorScheme.onPrimaryContainer,
-                        BlendMode.srcIn,
+        onChanged: widget.onChanged,
+        magnifierConfiguration: TextMagnifierConfiguration.disabled,
+        decoration:
+            widget.inputDecoration ??
+            AppInputDecoration(context).copyWith(
+              hintText:
+                  (widget.labelMode == LabelMode.hintText)
+                      ? widget.label.tr()
+                      : null,
+              labelText:
+                  (widget.labelMode == LabelMode.labelText)
+                      ? widget.label.tr()
+                      : null,
+              prefixIconConstraints: BoxConstraints.loose(Size(50.sp, 25.sp)),
+              prefixIcon:
+                  (widget.prefixIcon == null)
+                      ? null
+                      : Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: 24.sp,
+                          end: 5.sp,
+                        ),
+                        child: SvgPicture.asset(
+                          widget.prefixIcon!,
+                          height: 20.sp,
+                          width: 20.sp,
+                          colorFilter: ColorFilter.mode(
+                            widget.prefixIconColor ??
+                                Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                            BlendMode.srcIn,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-          suffixIcon:
-              (widget.obscureText)
-                  ? Padding(
-                    padding: EdgeInsetsDirectional.only(end: 12.sp),
-                    child: IconButton(
-                      onPressed:
-                          () => setState(() {
-                            _obscureText = !_obscureText;
-                          }),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        (_obscureText)
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                        size: 25.sp,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      ),
-                    ),
-                  )
-                  : (widget.suffixIcon != null)
-                  ? widget.suffixIcon
-                  : null,
-        ),
+              suffixIcon:
+                  (widget.obscureText)
+                      ? Padding(
+                        padding: EdgeInsetsDirectional.only(end: 12.sp),
+                        child: IconButton(
+                          onPressed:
+                              () => setState(() {
+                                _obscureText = !_obscureText;
+                              }),
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            (_obscureText)
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            size: 25.sp,
+                            color:
+                                Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      )
+                      : (widget.suffixIcon != null)
+                      ? widget.suffixIcon
+                      : null,
+            ),
       ),
     );
   }

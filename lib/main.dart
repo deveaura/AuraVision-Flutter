@@ -87,6 +87,7 @@ Dio _newDioInstance() {
       PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
+        responseBody: false,
         enabled: true,
         filter: (options, args) {
           // don't print requests with uris containing '/posts'

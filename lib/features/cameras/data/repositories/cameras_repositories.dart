@@ -9,10 +9,14 @@ import '../models/cameras_by_campus_model.dart';
 class CamerasRepository {
   final _datasource = CamerasDatasource();
 
-  TaskEither<Failure, CamerasByCampusModel> getCamerasByCampus() {
+  TaskEither<Failure, CamerasByCampusModel> getCamerasByCampus({
+    String? nextUrl,
+    String? search,
+    int? floor,
+  }) {
     return TaskEither.tryCatch(
       () async {
-        return await _datasource.getCamerasByCampus();
+        return await _datasource.getCamerasByCampus(nextUrl, search, floor);
       },
       (error, stackTrace) {
         if (error is! DioException) {

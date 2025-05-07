@@ -8,26 +8,93 @@ import '../../data/repositories/cameras_repositories.dart';
 part 'cameras_state.dart';
 
 class CamerasCubit extends Cubit<CamerasState> {
-  CamerasCubit() : super(CamerasState());
+  CamerasCubit() : super(CamerasState.initial());
 
   final _repository = CamerasRepository();
+  int? campusFloorCount;
 
-  Future<void> getCamerasByCampusApi(BuildContext context) async {
-    emit(state.copyWith(status: CamerasStatus.loading));
-    final result = await _repository.getCamerasByCampus().run();
-    return result.fold(
-      (failure) async {
+  /// Unified load method: if [loadMore] is false, resets to page 1; otherwise appends.
+  Future<void> load({bool loadMore = false}) async {
+    if (loadMore && state.model?.nextPageUrl == null) return;
+
+    if (loadMore) debugPrint(state.model?.toMap().toString());
+    emit(
+      state.copyWith(
+        status: loadMore ? CamerasStatus.loadingMore : CamerasStatus.loading,
+        activeFloorFilter: state.activeFloorFilter,
+        activeSearch: state.activeSearch,
+      ),
+    );
+
+    // choose URL
+    final nextUrl = loadMore ? state.model!.nextPageUrl : null;
+    final result =
+        await _repository
+            .getCamerasByCampus(
+              nextUrl: nextUrl,
+              search: state.activeSearch,
+              floor: state.activeFloorFilter,
+            )
+            .run();
+
+    result.fold(
+      (failure) {
         emit(
           state.copyWith(
             status: CamerasStatus.error,
             errorMessage: failure.toString(),
+            activeFloorFilter: state.activeFloorFilter,
+            activeSearch: state.activeSearch,
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
-        emit(state.copyWith(status: CamerasStatus.loaded, model: model));
+        final combinedModel =
+            loadMore && state.model != null
+                ? model.copyWith(
+                  cameras: [...state.model!.cameras, ...model.cameras],
+                )
+                : model;
+        emit(
+          state.copyWith(
+            status: CamerasStatus.loaded,
+            model: combinedModel,
+            activeFloorFilter: state.activeFloorFilter,
+            activeSearch: state.activeSearch,
+          ),
+        );
+        campusFloorCount ??= model.cameras.first.campusArea?.floors ?? 0;
       },
     );
+  }
+
+  void initialize() => load(loadMore: false);
+
+  Future<void> applyFloorFilter({int? selectedFloor}) async {
+    // if no change, do nothing
+    if (selectedFloor == state.activeFloorFilter) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        activeFloorFilter: selectedFloor,
+        activeSearch: state.activeSearch,
+      ),
+    );
+    await load();
+  }
+
+  Future<void> searchFor(String? search) async {
+    // if no change, do nothing
+    if (search == state.activeSearch) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        activeFloorFilter: state.activeFloorFilter,
+        activeSearch: (search?.isEmpty ?? false) ? null : search,
+      ),
+    );
+    await load();
   }
 }

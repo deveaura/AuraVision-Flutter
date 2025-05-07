@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'campus_area_model.dart';
+
 class CameraModel {
   final int id;
   final int campusAreaId;
@@ -11,6 +13,7 @@ class CameraModel {
   final String description;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final CampusAreaModel? campusArea;
 
   CameraModel({
     required this.id,
@@ -23,6 +26,7 @@ class CameraModel {
     required this.description,
     required this.createdAt,
     required this.updatedAt,
+    required this.campusArea,
   });
 
   CameraModel copyWith({
@@ -36,6 +40,7 @@ class CameraModel {
     String? description,
     DateTime? createdAt,
     DateTime? updatedAt,
+    CampusAreaModel? campusArea,
   }) => CameraModel(
     id: id ?? this.id,
     campusAreaId: campusAreaId ?? this.campusAreaId,
@@ -47,6 +52,7 @@ class CameraModel {
     description: description ?? this.description,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    campusArea: campusArea ?? this.campusArea,
   );
 
   factory CameraModel.fromJson(String str) =>
@@ -65,6 +71,10 @@ class CameraModel {
     description: json["description"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
+    campusArea:
+        (json["campus_area"] != null)
+            ? CampusAreaModel.fromMap(json["campus_area"])
+            : null,
   );
 
   Map<String, dynamic> toMap() => {

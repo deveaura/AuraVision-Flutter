@@ -98,7 +98,7 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
                             ).tr(),
                       );
                     } else {
-                      return _buildPageContent(context, state);
+                      return _buildPageContent(state);
                     }
                   }
                 },
@@ -108,10 +108,7 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
     );
   }
 
-  Widget _buildPageContent(
-    BuildContext context,
-    ProcessedViolationsState state,
-  ) {
+  Widget _buildPageContent(ProcessedViolationsState state) {
     return FadeShaderMask(
       tileMode: TileMode.mirror,
       child: CustomScrollView(

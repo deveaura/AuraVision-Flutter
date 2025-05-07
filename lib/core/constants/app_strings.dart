@@ -77,6 +77,7 @@ class AppStrings {
   // Processed violations page
   static const filtering = "الفلترة";
   static const time = "الوقت";
+  static const applyChanges = "تطبيق التغيرات";
   static const noNotes = "لا يوجد ملاحظات مسجلة.";
 
   // Profile page

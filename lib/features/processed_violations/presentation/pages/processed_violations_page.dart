@@ -13,7 +13,6 @@ import '../../../../core/constants/app_locals.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/time_filter_types_enum.dart';
 import '../../../../shared/data/models/violation_model.dart';
 import '../../../../shared/data/models/violation_types_enum.dart';
@@ -42,7 +41,7 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
   void initState() {
     super.initState();
     cubit = BlocProvider.of<ProcessedViolationsCubit>(context);
-    cubit.getProcessedViolationsApi();
+    cubit.initialize();
     setupScrollListener();
   }
 
@@ -57,8 +56,11 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
     scrollController.addListener(() {
       if (scrollController.position.pixels >=
           scrollController.position.maxScrollExtent - 100) {
-        if (cubit.state.status == ProcessedViolationsStatus.loadingMore) return;
-        cubit.loadMoreProducts();
+        if (cubit.state.status == ProcessedViolationsStatus.loading ||
+            cubit.state.status == ProcessedViolationsStatus.loadingMore) {
+          return;
+        }
+        cubit.load(loadMore: true);
       }
     });
   }
@@ -69,48 +71,38 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
       children: [
         _ViolationsFilter(),
         Expanded(
-          child: BlocBuilder<
-            ProcessedViolationsCubit,
-            ProcessedViolationsState
-          >(
-            buildWhen:
-                (_, current) => current.isAnyOf([
-                  (state) => state.status == ProcessedViolationsStatus.loading,
-                  (state) =>
-                      state.status == ProcessedViolationsStatus.loadingMore,
-                  (state) => state.status == ProcessedViolationsStatus.loaded,
-                  (state) => state.status == ProcessedViolationsStatus.error,
-                ]),
-            builder: (context, state) {
-              if (state.status == ProcessedViolationsStatus.loading) {
-                return LoadingDialog();
-              } else if (state.status == ProcessedViolationsStatus.error) {
-                return Center(
-                  child:
-                      Text(
-                        AppStrings.somethingWentWrong,
-                        style: AppStyles.f20w400.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ).tr(),
-                );
-              } else {
-                if (state.model!.violations.isEmpty) {
-                  return Center(
-                    child:
-                        Text(
-                          AppStrings.nothingToShow,
-                          style: AppStyles.f20w400.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ).tr(),
-                  );
-                } else {
-                  return _buildPageContent(context, state);
-                }
-              }
-            },
-          ),
+          child:
+              BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
+                builder: (context, state) {
+                  if (state.status == ProcessedViolationsStatus.loading) {
+                    return LoadingDialog();
+                  } else if (state.status == ProcessedViolationsStatus.error) {
+                    return Center(
+                      child:
+                          Text(
+                            AppStrings.somethingWentWrong,
+                            style: AppStyles.f20w400.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ).tr(),
+                    );
+                  } else {
+                    if (state.model!.violations.isEmpty) {
+                      return Center(
+                        child:
+                            Text(
+                              AppStrings.nothingToShow,
+                              style: AppStyles.f20w400.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ).tr(),
+                      );
+                    } else {
+                      return _buildPageContent(context, state);
+                    }
+                  }
+                },
+              ),
         ),
       ],
     );

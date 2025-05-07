@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/data/models/time_filter_types_enum.dart';
@@ -13,37 +14,28 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
 
   final _repository = ProcessedViolationsRepository();
 
-  void updateViolationTypesFilter({
-    required ViolationTypes filter,
-    required bool isSheetOpen,
-  }) {
+  /// Unified load method: if [loadMore] is false, resets to page 1; otherwise appends.
+  Future<void> load({bool loadMore = false}) async {
+    if (loadMore && state.model?.nextPageUrl == null) return;
+
+    if (loadMore) debugPrint(state.model?.toMap().toString());
     emit(
       state.copyWith(
-        status: ProcessedViolationsStatus.filterChange,
-        activeTypeFilter: filter,
-        isSheetOpen: isSheetOpen,
+        status:
+            loadMore
+                ? ProcessedViolationsStatus.loadingMore
+                : ProcessedViolationsStatus.loading,
+        activeTypeFilter: state.activeTypeFilter,
+        activeTimeFilter: state.activeTimeFilter,
       ),
     );
-  }
 
-  void updateTimeFilter({
-    required TimeFilterTypes filter,
-    required bool isSheetOpen,
-  }) {
-    emit(
-      state.copyWith(
-        status: ProcessedViolationsStatus.filterChange,
-        activeTimeFilter: filter,
-        isSheetOpen: isSheetOpen,
-      ),
-    );
-  }
-
-  Future<void> getProcessedViolationsApi() async {
-    emit(state.copyWith(status: ProcessedViolationsStatus.loading));
+    // choose URL
+    final nextUrl = loadMore ? state.model!.nextPageUrl : null;
     final result =
         await _repository
             .getProcessedViolations(
+              nextUrl: nextUrl,
               time: state.activeTimeFilter?.value,
               violationTypeId: state.activeTypeFilter?.id,
             )
@@ -55,64 +47,44 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
           state.copyWith(
             status: ProcessedViolationsStatus.error,
             errorMessage: failure.toString(),
+            activeTypeFilter: state.activeTypeFilter,
+            activeTimeFilter: state.activeTimeFilter,
           ),
         );
       },
       (model) {
+        final combinedModel =
+            loadMore && state.model != null
+                ? model.copyWith(
+                  violations: [...state.model!.violations, ...model.violations],
+                )
+                : model;
+
         emit(
           state.copyWith(
             status: ProcessedViolationsStatus.loaded,
-            model: model,
-            hasMoreData: model.nextPageUrl != null,
+            model: combinedModel,
+            activeTypeFilter: state.activeTypeFilter,
+            activeTimeFilter: state.activeTimeFilter,
           ),
         );
       },
     );
   }
 
-  Future<void> loadMoreProducts() async {
-    // Check if already loading or no more pages
-    if (state.status == ProcessedViolationsStatus.loadingMore ||
-        !state.hasMoreData) {
+  /// Call this on page init:
+  void initialize() => load(loadMore: false);
+
+  /// Push new filters and reload from scratch
+  Future<void> applyFilters({
+    ViolationTypes? type,
+    TimeFilterTypes? time,
+  }) async {
+    // if no change, do nothing
+    if (type == state.activeTypeFilter && time == state.activeTimeFilter) {
       return;
     }
-
-    // Save current products to combine with new ones
-    final currentModel = state.model!;
-
-    emit(state.copyWith(status: ProcessedViolationsStatus.loadingMore));
-    await Future.delayed(const Duration(milliseconds: 300));
-    final result =
-        await _repository
-            .getProcessedViolations(
-              nextUrl: currentModel.nextPageUrl!,
-              time: state.activeTimeFilter?.value,
-              violationTypeId: state.activeTypeFilter?.id,
-            )
-            .run();
-
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            status: ProcessedViolationsStatus.error,
-            errorMessage: failure.toString(),
-            model: currentModel, // Keep existing model on error
-          ),
-        );
-      },
-      (model) {
-        // Combine existing violations with new ones
-        emit(
-          state.copyWith(
-            status: ProcessedViolationsStatus.loaded,
-            model: model.copyWith(
-              violations: [...currentModel.violations, ...model.violations],
-            ),
-            hasMoreData: model.nextPageUrl != null,
-          ),
-        );
-      },
-    );
+    emit(state.copyWith(activeTypeFilter: type, activeTimeFilter: time));
+    await load(loadMore: false);
   }
 }

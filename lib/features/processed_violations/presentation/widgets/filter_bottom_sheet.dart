@@ -2,22 +2,16 @@ part of '../pages/processed_violations_page.dart';
 
 class _FilterBottomSheet extends StatefulWidget {
   const _FilterBottomSheet();
-
   static Future<void> show(BuildContext context) async {
     await showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
       clipBehavior: Clip.hardEdge,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(40.r),
-          topRight: Radius.circular(40.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(40.r)),
       ),
       isScrollControlled: true,
-      useSafeArea: true,
-      constraints: BoxConstraints.loose(Size.fromHeight(650.h)),
-      builder: (context) => _FilterBottomSheet(),
+      builder: (context) => const _FilterBottomSheet(),
     );
   }
 
@@ -26,118 +20,143 @@ class _FilterBottomSheet extends StatefulWidget {
 }
 
 class _FilterBottomSheetState extends State<_FilterBottomSheet> {
-  late final ProcessedViolationsCubit cubit;
+  ViolationTypes? _tempType;
+  TimeFilterTypes? _tempTime;
+
   @override
   void initState() {
     super.initState();
-    cubit = BlocProvider.of<ProcessedViolationsCubit>(context);
-  }
-
-  @override
-  void dispose() {
-    cubit.getProcessedViolationsApi();
-    super.dispose();
+    final st = context.read<ProcessedViolationsCubit>().state;
+    _tempType = st.activeTypeFilter;
+    _tempTime = st.activeTimeFilter;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        20.verticalSpace,
-        Text(
-          AppStrings.filtering,
-          style: AppStyles.f25w700.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ).tr(),
-        Expanded(
-          child: FadeShaderMask(
-            tileMode: TileMode.mirror,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(child: 30.verticalSpace),
-                SliverToBoxAdapter(
-                  child: _buildTitleRow(
-                    context,
-                    asset: ScalableAsset.banned,
-                    title: AppStrings.violationType.tr(),
-                  ),
-                ),
-                SliverToBoxAdapter(child: 15.verticalSpace),
-                _buildViolationTypesGrid(context),
-                SliverToBoxAdapter(child: 25.verticalSpace),
-                SliverToBoxAdapter(
-                  child: _buildTitleRow(
-                    context,
-                    asset: ScalableAsset.calender,
-                    title: AppStrings.time.tr(),
-                  ),
-                ),
-                SliverToBoxAdapter(child: 15.verticalSpace),
-                _buildTimeOptionsFilter(context),
-                SliverToBoxAdapter(child: 35.verticalSpace),
-              ],
+    final cubit = context.read<ProcessedViolationsCubit>();
+    return Container(
+      padding: MediaQuery.of(context).viewInsets,
+      height: MediaQuery.sizeOf(context).height * 0.8,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          20.verticalSpace,
+          Text(
+            AppStrings.filtering,
+            style: AppStyles.f25w700.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
             ),
-          ),
-        ),
-      ],
-    );
-  }
+          ).tr(),
+          30.verticalSpace,
 
-  Widget _buildViolationTypesGrid(BuildContext context) {
-    return _optionsGrid(
-      context,
-      children: List<Widget>.generate(
-        ViolationTypes.values.length,
-        (index) =>
-            BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
-              buildWhen:
-                  (_, current) =>
-                      current.status == ProcessedViolationsStatus.filterChange,
-              builder: (context, state) {
-                return _FilterButton(
-                  onPressed: () {
-                    cubit.updateViolationTypesFilter(
-                      filter: ViolationTypes.values[index],
-                      isSheetOpen: true,
-                    );
-                  },
-                  isSelected:
-                      state.activeTypeFilter == ViolationTypes.values[index],
-                  label: ViolationTypes.values[index].name,
-                  asset: ViolationTypes.values[index].asset,
-                );
-              },
+          // --- Type grid ---
+          _buildTitleRow(
+            context,
+            asset: ScalableAsset.banned,
+            title: AppStrings.violationType.tr(),
+          ),
+          15.verticalSpace,
+          Expanded(
+            flex: 5,
+            child: FadeShaderMask(
+              child: _optionsGrid(
+                context,
+                children:
+                    ViolationTypes.values.map((type) {
+                      final isSelected = type == _tempType;
+                      return _FilterButton(
+                        label: type.name,
+                        isSelected: isSelected,
+                        onPressed:
+                            () => setState(
+                              () => _tempType = isSelected ? null : type,
+                            ),
+                        asset: type.asset,
+                      );
+                    }).toList(),
+              ),
             ),
+          ),
+
+          25.verticalSpace,
+
+          // --- Time grid ---
+          _buildTitleRow(
+            context,
+            asset: ScalableAsset.calender,
+            title: AppStrings.time.tr(),
+          ),
+          15.verticalSpace,
+          Expanded(
+            flex: 3,
+            child: FadeShaderMask(
+              child: _optionsGrid(
+                context,
+                children:
+                    TimeFilterTypes.values.map((time) {
+                      final isSelected = time == _tempTime;
+                      return _FilterButton(
+                        label: time.name,
+                        isSelected: isSelected,
+                        onPressed:
+                            () => setState(
+                              () => _tempTime = isSelected ? null : time,
+                            ),
+                      );
+                    }).toList(),
+              ),
+            ),
+          ),
+
+          10.verticalSpace,
+
+          // --- Apply button ---
+          _buildApplyButton(cubit, context),
+        ],
       ),
     );
   }
 
-  Widget _buildTimeOptionsFilter(BuildContext context) {
-    return _optionsGrid(
-      context,
-      children: List<Widget>.generate(
-        TimeFilterTypes.values.length,
-        (index) =>
-            BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
-              buildWhen:
-                  (_, current) =>
-                      current.status == ProcessedViolationsStatus.filterChange,
-              builder: (context, state) {
-                return _FilterButton(
-                  onPressed: () {
-                    cubit.updateTimeFilter(
-                      filter: TimeFilterTypes.values[index],
-                      isSheetOpen: true,
-                    );
-                  },
-                  isSelected:
-                      state.activeTimeFilter == TimeFilterTypes.values[index],
-                  label: TimeFilterTypes.values[index].name,
-                );
-              },
+  Widget _buildApplyButton(
+    ProcessedViolationsCubit cubit,
+    BuildContext context,
+  ) {
+    return BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
+      builder: (context, state) {
+        final isDisabled =
+            state.status == ProcessedViolationsStatus.loading ||
+            state.status == ProcessedViolationsStatus.loadingMore;
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 50.w, vertical: 30.h),
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed:
+                  (isDisabled)
+                      ? null
+                      : () {
+                        cubit.applyFilters(type: _tempType, time: _tempTime);
+                        Navigator.pop(context);
+                      },
+              style: ButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(
+                  Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 20.sp),
+                child:
+                    Text(
+                      AppStrings.applyChanges,
+                      style: AppStyles.f18w700.copyWith(
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
+                    ).tr(),
+              ),
             ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -173,13 +192,14 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
   }
 
   Widget _optionsGrid(BuildContext context, {required List<Widget> children}) {
-    return SliverPadding(
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.sp),
-      sliver: SliverGrid.extent(
+      child: GridView.extent(
         maxCrossAxisExtent: 200.sp,
         crossAxisSpacing: 12.sp,
         mainAxisSpacing: 15.sp,
         childAspectRatio: 4.5,
+        padding: EdgeInsets.only(top: 10.sp),
         children: children,
       ),
     );

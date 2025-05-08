@@ -41,8 +41,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     currentHomePage = BlocProvider.of<HomeCubit>(context).state.currentPage;
     violationsCubit = BlocProvider.of<ViolationsCubit>(context);
     cubit = BlocProvider.of<NotificationsCubit>(context);
-    cubit.getNotificationsApi();
-    cubit.setupScrollListener();
+    cubit.getNotificationsApi(context);
+    cubit.setupScrollListener(context);
     cubit.subscribeToChannel(cubit.personalChannelName);
   }
 
@@ -111,7 +111,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           (_, current) => current.status == NotificationsStatus.viewModeChanged,
       listener: (context, state) {
         if (state.status == NotificationsStatus.viewModeChanged) {
-          cubit.getNotificationsApi();
+          cubit.getNotificationsApi(context);
         }
       },
       builder: (context, state) {
@@ -120,7 +120,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           children: [
             // Public notifications filter
             SizedBox(
-              width: 100.sp,
+              width: 110.sp,
               child: _buildMaterialButton(
                 context,
                 onPressed:
@@ -140,7 +140,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             40.horizontalSpace,
             // Private notifications filter
             SizedBox(
-              width: 100.sp,
+              width: 110.sp,
               child: _buildMaterialButton(
                 context,
                 onPressed:
@@ -183,16 +183,19 @@ class _NotificationsPageState extends State<NotificationsPage> {
       padding: EdgeInsets.symmetric(vertical: 15.sp, horizontal: 25.sp),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       height: 40.sp,
-      child:
-          Text(
-            label,
-            style: AppStyles.f18w800.copyWith(
-              color:
-                  (isSelected)
-                      ? Theme.of(context).colorScheme.surface
-                      : Theme.of(context).colorScheme.onSurface,
-            ),
-          ).tr(),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child:
+            Text(
+              label,
+              style: AppStyles.f18w800.copyWith(
+                color:
+                    (isSelected)
+                        ? Theme.of(context).colorScheme.surface
+                        : Theme.of(context).colorScheme.onSurface,
+              ),
+            ).tr(),
+      ),
     );
   }
 

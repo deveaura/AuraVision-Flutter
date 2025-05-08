@@ -192,7 +192,7 @@ class SettingsPage extends StatelessWidget {
             context,
             title: AppStrings.doYouWantLogout,
             onConfirmPressed: () async {
-              await context.read<SettingsCubit>().logoutApi();
+              await context.read<SettingsCubit>().logoutApi(context);
             },
             onDenyPressed: () => context.pop(),
           );

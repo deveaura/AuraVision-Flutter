@@ -62,7 +62,7 @@ class _SearchFilterState extends State<_SearchFilter> {
     return IconButton(
       onPressed: () async {
         if (state.isSearchEnabled) {
-          cubit.searchFor(null);
+          cubit.searchFor(context, null);
           textController.clear();
         } else {
           focusNode.requestFocus();
@@ -110,7 +110,7 @@ class _SearchFilterState extends State<_SearchFilter> {
               _debounce = Timer(const Duration(seconds: 1), () {
                 // only call searchFor when the user has paused typing for 500ms
                 // note: clear → empty string logic stays in your Cubit
-                cubit.searchFor(value);
+                cubit.searchFor(context, value);
               });
             },
             inputDecoration: AppInputDecoration(context).copyWith(
@@ -245,6 +245,7 @@ class _SearchFilterState extends State<_SearchFilter> {
             (isDisabled)
                 ? null
                 : () => cubit.applyFloorFilter(
+                  context,
                   selectedFloor: (index == 0) ? null : index,
                 ),
         elevation: 0,

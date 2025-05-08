@@ -41,7 +41,7 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
   void initState() {
     super.initState();
     cubit = BlocProvider.of<ProcessedViolationsCubit>(context);
-    cubit.initialize();
+    cubit.initialize(context);
     setupScrollListener();
   }
 
@@ -60,7 +60,7 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
             cubit.state.status == ProcessedViolationsStatus.loadingMore) {
           return;
         }
-        cubit.load(loadMore: true);
+        cubit.load(context, loadMore: true);
       }
     });
   }

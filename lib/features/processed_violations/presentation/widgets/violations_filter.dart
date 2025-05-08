@@ -60,6 +60,7 @@ class _ViolationsFilter extends StatelessWidget {
                     (isDisabled)
                         ? null
                         : () => cubit.applyFilters(
+                          context,
                           type: null,
                           time: state.activeTimeFilter,
                         ),
@@ -72,6 +73,7 @@ class _ViolationsFilter extends StatelessWidget {
                     (isDisabled)
                         ? null
                         : () => cubit.applyFilters(
+                          context,
                           type: state.activeTypeFilter,
                           time: null,
                         ),

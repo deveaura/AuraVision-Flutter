@@ -112,7 +112,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  Future<void> getNotificationsApi() async {
+  Future<void> getNotificationsApi(BuildContext context) async {
     emit(state.copyWith(status: NotificationsStatus.loading));
     final result =
         (state.viewMode == NotificationsViewMode.personal)
@@ -120,13 +120,14 @@ class NotificationsCubit extends Cubit<NotificationsState> {
             : await _repository.getCampusNotification().run();
 
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: NotificationsStatus.error,
             errorMessage: failure.toString(),
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         emit(
@@ -140,7 +141,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     );
   }
 
-  Future<void> loadMoreNotifications() async {
+  Future<void> loadMoreNotifications(BuildContext context) async {
     // Check if already loading or no more pages
     if (state.status == NotificationsStatus.loadingMore || !state.hasMoreData) {
       return;
@@ -161,7 +162,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
                 .run();
 
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: NotificationsStatus.error,
@@ -169,6 +170,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
             model: currentModel, // Keep existing model on error
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         // Combine existing violations with new ones
@@ -189,27 +191,25 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }
 
   // Setup scroll controller to detect when we need to load more
-  void setupScrollListener() {
+  void setupScrollListener(BuildContext context) {
     scrollController.addListener(() {
       if (scrollController.position.pixels >=
           scrollController.position.maxScrollExtent - 100) {
         if (state.status == NotificationsStatus.loadingMore) return;
-        loadMoreNotifications();
+        loadMoreNotifications(context);
       }
     });
   }
 
-  Future<void> markAsReadApi({required int notificationId}) async {
+  Future<void> markAsReadApi(
+    BuildContext context, {
+    required int notificationId,
+  }) async {
     final result =
         await _repository.markNotificationAsRead(id: notificationId).run();
 
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: NotificationsStatus.error,
-          errorMessage: failure.toString(),
-        ),
-      ),
+      (failure) async => await failure.resolveUnauthorizedFailure(context),
       (_) {},
     );
   }

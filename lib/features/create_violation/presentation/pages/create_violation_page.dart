@@ -18,6 +18,7 @@ import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
+import '../../../../shared/presentation/widgets/image_viewer.dart';
 import '../cubit/create_violation_cubit.dart';
 
 part '../widgets/carousel_item.dart';
@@ -98,8 +99,8 @@ class _CreateViolationPageState extends State<CreateViolationPage> {
                 context,
                 localizedReason: AppStrings.confirmationLocalAuth.tr(),
               );
-              if (!authenticated) return;
-              cubit.createViolationApi();
+              if (!authenticated || !context.mounted) return;
+              cubit.createViolationApi(context);
             } else if (result.isNotEmpty) {
               AppToast.show(
                 context: context,

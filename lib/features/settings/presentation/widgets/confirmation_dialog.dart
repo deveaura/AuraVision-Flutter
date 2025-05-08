@@ -61,7 +61,7 @@ class ConfirmationDialog extends StatelessWidget {
               fillColor: Theme.of(context).colorScheme.onSurface,
             ),
             CustomMaterialButton(
-              onPressed: onConfirmPressed,
+              onPressed: onDenyPressed,
               label: AppStrings.no,
               textColor: Theme.of(context).colorScheme.surface,
               fillColor: Theme.of(context).colorScheme.onSurface,

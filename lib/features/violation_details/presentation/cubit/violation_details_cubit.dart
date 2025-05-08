@@ -106,7 +106,10 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
     return formKey.currentState?.saveAndValidate() ?? false;
   }
 
-  Future<void> updateViolationStatusApi({required bool isConfirmed}) async {
+  Future<void> updateViolationStatusApi(
+    BuildContext context, {
+    required bool isConfirmed,
+  }) async {
     emit(state.copyWith(status: ViolationDetailsStatus.submitting));
     final result =
         await _repository
@@ -118,13 +121,14 @@ class ViolationDetailsCubit extends Cubit<ViolationDetailsState> {
             )
             .run();
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: ViolationDetailsStatus.error,
             errorMessage: failure.toString(),
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (_) {
         emit(state.copyWith(status: ViolationDetailsStatus.submitted));

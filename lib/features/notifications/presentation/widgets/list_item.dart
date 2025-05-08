@@ -32,6 +32,7 @@ class _ListItemState extends State<_ListItem> {
                     ? null
                     : () {
                       context.read<NotificationsCubit>().markAsReadApi(
+                        context,
                         notificationId: notification.id,
                       );
                       setState(

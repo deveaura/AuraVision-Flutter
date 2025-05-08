@@ -15,7 +15,7 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
   final _repository = ProcessedViolationsRepository();
 
   /// Unified load method: if [loadMore] is false, resets to page 1; otherwise appends.
-  Future<void> load({bool loadMore = false}) async {
+  Future<void> load(BuildContext context, {bool loadMore = false}) async {
     if (loadMore && state.model?.nextPageUrl == null) return;
 
     if (loadMore) debugPrint(state.model?.toMap().toString());
@@ -42,7 +42,7 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
             .run();
 
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: ProcessedViolationsStatus.error,
@@ -51,6 +51,7 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
             activeTimeFilter: state.activeTimeFilter,
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         final combinedModel =
@@ -73,10 +74,11 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
   }
 
   /// Call this on page init:
-  void initialize() => load(loadMore: false);
+  void initialize(BuildContext context) => load(context, loadMore: false);
 
   /// Push new filters and reload from scratch
-  Future<void> applyFilters({
+  Future<void> applyFilters(
+    BuildContext context, {
     ViolationTypes? type,
     TimeFilterTypes? time,
   }) async {
@@ -85,6 +87,6 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
       return;
     }
     emit(state.copyWith(activeTypeFilter: type, activeTimeFilter: time));
-    await load(loadMore: false);
+    await load(context, loadMore: false);
   }
 }

@@ -135,7 +135,11 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   (isDisabled)
                       ? null
                       : () {
-                        cubit.applyFilters(type: _tempType, time: _tempTime);
+                        cubit.applyFilters(
+                          context,
+                          type: _tempType,
+                          time: _tempTime,
+                        );
                         Navigator.pop(context);
                       },
               style: ButtonStyle(

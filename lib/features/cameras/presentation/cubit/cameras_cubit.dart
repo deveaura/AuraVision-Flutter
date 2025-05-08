@@ -14,7 +14,7 @@ class CamerasCubit extends Cubit<CamerasState> {
   int? campusFloorCount;
 
   /// Unified load method: if [loadMore] is false, resets to page 1; otherwise appends.
-  Future<void> load({bool loadMore = false}) async {
+  Future<void> load(BuildContext context, {bool loadMore = false}) async {
     if (loadMore && state.model?.nextPageUrl == null) return;
 
     if (loadMore) debugPrint(state.model?.toMap().toString());
@@ -38,7 +38,7 @@ class CamerasCubit extends Cubit<CamerasState> {
             .run();
 
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: CamerasStatus.error,
@@ -47,6 +47,7 @@ class CamerasCubit extends Cubit<CamerasState> {
             activeSearch: state.activeSearch,
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         final combinedModel =
@@ -68,9 +69,12 @@ class CamerasCubit extends Cubit<CamerasState> {
     );
   }
 
-  void initialize() => load(loadMore: false);
+  void initialize(BuildContext context) => load(context, loadMore: false);
 
-  Future<void> applyFloorFilter({int? selectedFloor}) async {
+  Future<void> applyFloorFilter(
+    BuildContext context, {
+    int? selectedFloor,
+  }) async {
     // if no change, do nothing
     if (selectedFloor == state.activeFloorFilter) {
       return;
@@ -81,10 +85,10 @@ class CamerasCubit extends Cubit<CamerasState> {
         activeSearch: state.activeSearch,
       ),
     );
-    await load();
+    await load(context);
   }
 
-  Future<void> searchFor(String? search) async {
+  Future<void> searchFor(BuildContext context, String? search) async {
     // if no change, do nothing
     if (search == state.activeSearch) {
       return;
@@ -95,7 +99,7 @@ class CamerasCubit extends Cubit<CamerasState> {
         activeSearch: (search?.isEmpty ?? false) ? null : search,
       ),
     );
-    await load();
+    await load(context);
   }
 
   void toggleSearch({bool? isSearchEnabled}) {

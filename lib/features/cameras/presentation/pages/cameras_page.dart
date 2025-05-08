@@ -34,7 +34,7 @@ class _CamerasPageState extends State<CamerasPage> {
   void initState() {
     super.initState();
     cubit = BlocProvider.of<CamerasCubit>(context);
-    cubit.initialize();
+    cubit.initialize(context);
     setupScrollListener();
   }
 
@@ -53,7 +53,7 @@ class _CamerasPageState extends State<CamerasPage> {
             cubit.state.status == CamerasStatus.loadingMore) {
           return;
         }
-        cubit.load(loadMore: true);
+        cubit.load(context, loadMore: true);
       }
     });
   }

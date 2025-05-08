@@ -110,7 +110,7 @@ class CreateViolationCubit extends Cubit<CreateViolationState> {
     }
   }
 
-  Future<void> createViolationApi() async {
+  Future<void> createViolationApi(BuildContext context) async {
     emit(state.copyWith(status: CreateViolationStatus.submitting));
     final result =
         await _repository
@@ -122,13 +122,14 @@ class CreateViolationCubit extends Cubit<CreateViolationState> {
             )
             .run();
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: CreateViolationStatus.error,
             errorMessage: failure.toString(),
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (_) {
         emit(state.copyWith(status: CreateViolationStatus.submitted));

@@ -169,7 +169,7 @@ class LoginPage extends StatelessWidget {
           ]),
       listener: (context, state) async {
         if (state.status == LoginStatus.loginSuccess) {
-          await context.read<LoginCubit>().sendFcmTokenApi();
+          await context.read<LoginCubit>().sendFcmTokenApi(context);
         } else if (state.status == LoginStatus.fcmTokenSent) {
           context.goNamed(AppRoutes.home);
         } else if (state.status == LoginStatus.error) {
@@ -188,6 +188,6 @@ class LoginPage extends StatelessWidget {
     final cubit = BlocProvider.of<LoginCubit>(context);
 
     var isSuccess = cubit.validateInput();
-    if (isSuccess) await cubit.loginApi();
+    if (isSuccess) await cubit.loginApi(context);
   }
 }

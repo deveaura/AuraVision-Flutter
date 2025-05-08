@@ -44,7 +44,7 @@ class LoginCubit extends Cubit<LoginState> {
     );
   }
 
-  Future<void> loginApi() async {
+  Future<void> loginApi(BuildContext context) async {
     emit(state.copyWith(status: LoginStatus.sendingLoginRequest));
     final result =
         await _repository
@@ -55,13 +55,14 @@ class LoginCubit extends Cubit<LoginState> {
             )
             .run();
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: LoginStatus.error,
             message: failure.toString(),
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (model) async {
         await _registerSingletons(
@@ -105,20 +106,21 @@ class LoginCubit extends Cubit<LoginState> {
     );
   }
 
-  Future<void> sendFcmTokenApi() async {
+  Future<void> sendFcmTokenApi(BuildContext context) async {
     emit(state.copyWith(status: LoginStatus.sendingFcmToken));
     final result =
         await _repository
             .sendFcmToken(fcmToken: NotificationsService.instance.fcmToken)
             .run();
     result.fold(
-      (failure) {
+      (failure) async {
         emit(
           state.copyWith(
             status: LoginStatus.error,
             message: failure.toString(),
           ),
         );
+        await failure.resolveUnauthorizedFailure(context);
       },
       (_) {
         emit(state.copyWith(status: LoginStatus.fcmTokenSent));

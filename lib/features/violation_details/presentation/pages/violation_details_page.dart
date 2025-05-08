@@ -119,7 +119,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                     final success = cubit.validateNotesField();
                     if (!success || !context.mounted) return;
 
-                    cubit.updateViolationStatusApi(isConfirmed: true);
+                    cubit.updateViolationStatusApi(context, isConfirmed: true);
                   },
           height: 50.sp,
           label: AppStrings.confirm,
@@ -151,7 +151,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                     final success = cubit.validateNotesField();
                     if (!success || !context.mounted) return;
 
-                    cubit.updateViolationStatusApi(isConfirmed: false);
+                    cubit.updateViolationStatusApi(context, isConfirmed: false);
                   },
           height: 50.sp,
           label: AppStrings.deny,

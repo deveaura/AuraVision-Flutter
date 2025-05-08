@@ -160,8 +160,28 @@ class _StudentsIdsCarousel extends StatelessWidget {
         color: Theme.of(
           context,
         ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+        child: _buildMemoryImage(context, state, index),
+      ),
+    );
+  }
+
+  Widget _buildMemoryImage(
+    BuildContext context,
+    CreateViolationState state,
+    int index,
+  ) {
+    final imageData = state.images[index];
+    return GestureDetector(
+      onTap:
+          () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ImageViewer(imageData: imageData),
+            ),
+          ),
+      child: Hero(
+        tag: imageData.hashCode,
         child: Image.memory(
-          state.images[index],
+          imageData,
           fit: BoxFit.contain,
           width: double.infinity,
           height: double.infinity,

@@ -35,12 +35,11 @@ class _SearchFilterState extends State<_SearchFilter> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 40.sp,
+          height: 60.sp,
           child: Row(
             children: [
               SizedBox(width: 20.sp),
               _buildSearchButton(context),
-              SizedBox(width: 10.sp),
               Expanded(child: _buildFloorsListView()),
             ],
           ),
@@ -166,21 +165,35 @@ class _SearchFilterState extends State<_SearchFilter> {
   Widget _buildFloorsListView() {
     return BlocBuilder<CamerasCubit, CamerasState>(
       builder: (context, state) {
-        return ListView.builder(
+        return FadeShaderMask(
+          tileMode: TileMode.mirror,
           scrollDirection: Axis.horizontal,
-          itemCount: (cubit.campusFloorCount ?? 0) + 1,
-          itemBuilder: (context, index) {
-            return _buildFloorFilterItem(
-              context,
-              index,
-              isDisabled:
-                  state.status == CamerasStatus.loading ||
-                  state.status == CamerasStatus.loadingMore,
-              isSelected:
-                  (state.activeFloorFilter == index) ||
-                  (state.activeFloorFilter == null && index == 0),
-            );
-          },
+          child: CustomScrollView(
+            scrollDirection: Axis.horizontal,
+            slivers: [
+              SliverToBoxAdapter(child: 25.horizontalSpace),
+              SliverToBoxAdapter(
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  shrinkWrap: true,
+                  itemCount: (cubit.campusFloorCount ?? 0) + 1,
+                  itemBuilder: (context, index) {
+                    return _buildFloorFilterItem(
+                      context,
+                      index,
+                      isDisabled:
+                          state.status == CamerasStatus.loading ||
+                          state.status == CamerasStatus.loadingMore,
+                      isSelected:
+                          (state.activeFloorFilter == index) ||
+                          (state.activeFloorFilter == null && index == 0),
+                    );
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(child: 20.horizontalSpace),
+            ],
+          ),
         );
       },
     );
@@ -201,7 +214,9 @@ class _SearchFilterState extends State<_SearchFilter> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       height: 28.sp,
-      margin: EdgeInsetsDirectional.only(end: 10.sp),
+      margin: EdgeInsetsDirectional.symmetric(
+        vertical: 10.sp,
+      ).copyWith(end: 15.sp),
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         color:

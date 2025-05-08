@@ -1,25 +1,14 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
+part of '../pages/violations_page.dart';
 
-import '../../../../core/constants/app_routes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/data/models/violation_model.dart';
-import '../../../../shared/data/models/violation_types_enum.dart';
-
-class ViolationListItem extends StatelessWidget {
+class _ViolationListItem extends StatelessWidget {
   final ViolationModel violation;
-  const ViolationListItem({super.key, required this.violation});
+  const _ViolationListItem({required this.violation});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 300.w,
-      height: 225.h,
-      margin: EdgeInsets.symmetric(vertical: 15.h, horizontal: 40.w),
+      height: 160.h,
+      margin: EdgeInsets.symmetric(vertical: 15.h, horizontal: 30.w),
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20.r),
@@ -40,64 +29,113 @@ class ViolationListItem extends StatelessWidget {
         },
         elevation: 0,
         color: Theme.of(context).colorScheme.surface,
+        visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildSvgIcon(context),
-            _buildTypeRow(context),
-            _buildPriorityRow(context),
-            _buildCameraInfoRow(context),
-            5.verticalSpace,
+            _buildUpperPart(context),
+            Divider(
+              height: 1.sp,
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.15),
+            ),
+            _buildBottomPart(context),
           ],
         ),
       ),
     );
   }
 
-  SvgPicture _buildSvgIcon(BuildContext context) {
-    return SvgPicture.asset(
-      ViolationTypes.values
-          .firstWhere((element) => element.id == violation.violationTypeId)
-          .asset,
-      height: 30.sp,
-      width: 30.sp,
-      colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.primary,
-        BlendMode.srcIn,
+  Widget _buildUpperPart(BuildContext context) {
+    return SizedBox(
+      height: 45.h,
+      child: Row(
+        children: [
+          // Violation type icon
+          15.horizontalSpace,
+          Padding(
+            padding: EdgeInsets.only(top: 2.5.sp),
+            child: SvgPicture.asset(
+              ViolationTypes.values
+                  .firstWhere(
+                    (element) => element.id == violation.violationTypeId,
+                  )
+                  .asset,
+              height: 20.sp,
+              width: 20.sp,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.primary,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+
+          // Violation type name
+          10.horizontalSpace,
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                ViolationTypes.values
+                    .firstWhere(
+                      (element) => element.id == violation.violationTypeId,
+                    )
+                    .name,
+                style: AppStyles.f18w400.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+
+          // Humanized creation time
+          Text(
+            violation.humanizedTime,
+            style: AppStyles.f14w400.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+            textDirection: ui.TextDirection.ltr,
+            textAlign: TextAlign.start,
+          ),
+
+          // New violations detected indicator
+          5.horizontalSpace,
+          Visibility(
+            visible: violation.isPusherGenerated,
+            child: Padding(
+              padding: EdgeInsets.only(top: 2.5.sp),
+              child: CircleAvatar(
+                radius: 5.sp,
+                backgroundColor: Colors.green.shade600,
+              ),
+            ),
+          ),
+          10.horizontalSpace,
+        ],
       ),
     );
   }
 
-  Row _buildTypeRow(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          "${AppStrings.violationType.tr()}:",
-          style: AppStyles.f18w700.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        10.horizontalSpace,
-        Text(
-          ViolationTypes.values
-              .firstWhere((element) => element.id == violation.violationTypeId)
-              .name,
-          style: AppStyles.f18w400.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-      ],
+  Widget _buildBottomPart(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 15.h),
+      child: Row(
+        children: [
+          Expanded(child: _buildHeadersColumn(context)),
+          10.verticalSpace,
+          Expanded(flex: 3, child: _buildValuesColumn(context)),
+        ],
+      ),
     );
   }
 
-  Row _buildPriorityRow(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildHeadersColumn(BuildContext context) {
+    return Column(
       children: [
         Text(
           "${AppStrings.priority.tr()}:",
@@ -105,7 +143,21 @@ class ViolationListItem extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        40.horizontalSpace,
+        20.verticalSpace,
+        Text(
+          "${AppStrings.camera.tr()}:",
+          style: AppStyles.f18w700.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildValuesColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Text(
           ViolationTypes.values
               .firstWhere((element) => element.id == violation.violationTypeId)
@@ -115,14 +167,7 @@ class ViolationListItem extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ).tr(),
-      ],
-    );
-  }
-
-  Row _buildCameraInfoRow(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
+        20.verticalSpace,
         Text(
           violation.camera!.name,
           style: AppStyles.f18w400.copyWith(

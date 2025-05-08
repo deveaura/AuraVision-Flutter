@@ -1,15 +1,21 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
+import '../../../../shared/data/models/violation_model.dart';
+import '../../../../shared/data/models/violation_types_enum.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/violations_cubit.dart';
-import '../widgets/violation_list_item.dart';
+
+part '../widgets/violation_list_item.dart';
 
 class ViolationsPage extends StatefulWidget {
   const ViolationsPage({super.key});
@@ -61,7 +67,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
             controller: _cubit.scrollController,
             itemCount: state.violations.length,
             itemBuilder: (context, index) {
-              return ViolationListItem(violation: state.violations[index]);
+              return _ViolationListItem(violation: state.violations[index]);
             },
           );
         } else if (state.status == ViolationsStatus.loaded &&

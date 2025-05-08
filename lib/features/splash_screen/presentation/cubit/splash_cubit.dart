@@ -22,7 +22,11 @@ class SplashCubit extends Cubit<SplashState> {
   final _storage = getIt.get<FlutterSecureStorage>();
 
   Future<void> checkConnectivity() async {
-    final connection = InternetConnection();
+    final connection = InternetConnection.createInstance(
+      checkInterval: const Duration(seconds: 2),
+      customCheckOptions: [InternetCheckOption(uri: Uri.https('google.com'))],
+      useDefaultOptions: false,
+    );
 
     // Check if device has internes access
     final hasAccess = await connection.hasInternetAccess;

@@ -21,6 +21,7 @@ class ViolationModel {
   final CameraModel? camera;
   final ViolationTypeModel violationType;
   final List<ImageModel> images;
+  bool isPusherGenerated;
 
   ViolationModel({
     required this.id,
@@ -39,6 +40,7 @@ class ViolationModel {
     required this.camera,
     required this.violationType,
     required this.images,
+    this.isPusherGenerated = false,
   });
 
   ViolationModel copyWith({

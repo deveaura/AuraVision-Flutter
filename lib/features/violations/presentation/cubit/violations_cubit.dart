@@ -54,6 +54,7 @@ class ViolationsCubit extends Cubit<ViolationsState> {
     try {
       // event.data comes in as the raw JSON string payload
       final violation = ViolationModel.fromJson(event.data as String);
+      violation.isPusherGenerated = true;
       final updated = List<ViolationModel>.from(state.violations)
         ..insert(0, violation);
       emit(

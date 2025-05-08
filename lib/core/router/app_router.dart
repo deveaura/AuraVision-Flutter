@@ -16,6 +16,7 @@ import '../../features/violation_details/violation_details.dart';
 import '../../shared/data/models/violation_model.dart';
 import '../../features/violations/violations.dart';
 import '../../shared/presentation/pages/camera_feed_page.dart';
+import '../../shared/presentation/widgets/quit_on_double_back.dart';
 import '../constants/app_routes.dart';
 import '../utilities/transition_factory.dart';
 
@@ -45,15 +46,17 @@ class AppRouter {
       ),
       ShellRoute(
         builder:
-            (context, state, child) => MultiBlocProvider(
-              providers: [
-                BlocProvider(create: (context) => HomeCubit()),
-                BlocProvider(create: (context) => ViolationsCubit()),
-                BlocProvider(create: (context) => CamerasCubit()),
-                BlocProvider(create: (context) => ProcessedViolationsCubit()),
-                BlocProvider(create: (context) => ProfileCubit()),
-              ],
-              child: child,
+            (context, state, child) => QuitOnDoubleBack(
+              child: MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (context) => HomeCubit()),
+                  BlocProvider(create: (context) => ViolationsCubit()),
+                  BlocProvider(create: (context) => CamerasCubit()),
+                  BlocProvider(create: (context) => ProcessedViolationsCubit()),
+                  BlocProvider(create: (context) => ProfileCubit()),
+                ],
+                child: child,
+              ),
             ),
         routes: [
           GoRoute(

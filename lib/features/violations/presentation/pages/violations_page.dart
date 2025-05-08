@@ -13,6 +13,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../shared/data/models/violation_model.dart';
 import '../../../../shared/data/models/violation_types_enum.dart';
+import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../cubit/violations_cubit.dart';
 
@@ -62,43 +63,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
       builder: (context, state) {
         if (state.status == ViolationsStatus.loading) {
           return LoadingDialog();
-        } else if (state.status == ViolationsStatus.loaded &&
-            state.violations.isNotEmpty) {
-          return ListView.builder(
-            controller: _cubit.scrollController,
-            itemCount: state.violations.length,
-            itemBuilder: (context, index) {
-              return _ViolationListItem(violation: state.violations[index]);
-            },
-          );
-        } else if (state.status == ViolationsStatus.loaded &&
-            state.violations.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SvgPicture.asset(
-                  ScalableAsset.securityChecked,
-                  height: 70.sp,
-                  width: 70.sp,
-                  colorFilter: ColorFilter.mode(
-                    Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.7),
-                    BlendMode.srcIn,
-                  ),
-                ),
-                30.verticalSpace,
-                Text(
-                  AppStrings.noDetectedViolation,
-                  style: AppStyles.f18w400.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ).tr(),
-              ],
-            ),
-          );
-        } else {
+        } else if (state.status == ViolationsStatus.error) {
           return Center(
             child:
                 Text(
@@ -108,6 +73,50 @@ class _ViolationsPageState extends State<ViolationsPage> {
                   ),
                 ).tr(),
           );
+        } else {
+          if (state.violations.isNotEmpty) {
+            return FadeShaderMask(
+              tileMode: TileMode.mirror,
+              child: ListView.builder(
+                controller: _cubit.scrollController,
+                itemCount: state.violations.length,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: EdgeInsets.only(top: (index == 0) ? 20.h : 0),
+                    child: _ViolationListItem(
+                      violation: state.violations[index],
+                    ),
+                  );
+                },
+              ),
+            );
+          } else {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(
+                    ScalableAsset.securityChecked,
+                    height: 70.sp,
+                    width: 70.sp,
+                    colorFilter: ColorFilter.mode(
+                      Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.7),
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                  30.verticalSpace,
+                  Text(
+                    AppStrings.noDetectedViolation,
+                    style: AppStyles.f18w400.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ).tr(),
+                ],
+              ),
+            );
+          }
         }
       },
     );

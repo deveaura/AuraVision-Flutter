@@ -80,16 +80,17 @@ class _ViolationListItem extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                ViolationTypes.values
-                    .firstWhere(
-                      (element) => element.id == violation.violationTypeId,
-                    )
-                    .name,
-                style: AppStyles.f18w400.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
+              child:
+                  Text(
+                    ViolationTypes.values
+                        .firstWhere(
+                          (element) => element.id == violation.violationTypeId,
+                        )
+                        .name,
+                    style: AppStyles.f18w400.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ).tr(),
             ),
           ),
 

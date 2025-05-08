@@ -5,6 +5,7 @@ enum CamerasStatus { initial, loading, loaded, loadingMore, error }
 final class CamerasState extends Equatable {
   final CamerasStatus status;
   final CamerasByCampusModel? model;
+  final bool isSearchEnabled;
   final String? activeSearch;
   final int? activeFloorFilter;
   final String? errorMessage;
@@ -12,6 +13,7 @@ final class CamerasState extends Equatable {
   const CamerasState({
     required this.status,
     required this.model,
+    required this.isSearchEnabled,
     required this.activeSearch,
     required this.activeFloorFilter,
     required this.errorMessage,
@@ -20,6 +22,7 @@ final class CamerasState extends Equatable {
   factory CamerasState.initial() => CamerasState(
     status: CamerasStatus.initial,
     model: null,
+    isSearchEnabled: false,
     activeSearch: null,
     activeFloorFilter: null,
     errorMessage: null,
@@ -28,6 +31,7 @@ final class CamerasState extends Equatable {
   CamerasState copyWith({
     CamerasStatus? status,
     CamerasByCampusModel? model,
+    bool? isSearchEnabled,
     required String? activeSearch,
     required int? activeFloorFilter,
     String? errorMessage,
@@ -35,6 +39,7 @@ final class CamerasState extends Equatable {
     return CamerasState(
       status: status ?? this.status,
       model: model ?? this.model,
+      isSearchEnabled: isSearchEnabled ?? this.isSearchEnabled,
       activeSearch: activeSearch,
       activeFloorFilter: activeFloorFilter,
       errorMessage: errorMessage ?? this.errorMessage,
@@ -45,6 +50,7 @@ final class CamerasState extends Equatable {
   List<Object?> get props => [
     status,
     model,
+    isSearchEnabled,
     activeSearch,
     activeFloorFilter,
     errorMessage,

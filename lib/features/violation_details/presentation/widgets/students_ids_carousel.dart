@@ -1,7 +1,27 @@
 part of '../pages/violation_details_page.dart';
 
-class _StudentsIdsCarousel extends StatelessWidget {
+class _StudentsIdsCarousel extends StatefulWidget {
   const _StudentsIdsCarousel();
+
+  @override
+  State<_StudentsIdsCarousel> createState() => _StudentsIdsCarouselState();
+}
+
+class _StudentsIdsCarouselState extends State<_StudentsIdsCarousel> {
+  late final ViolationDetailsCubit cubit;
+  final carouselController = CarouselController();
+
+  @override
+  void initState() {
+    super.initState();
+    cubit = BlocProvider.of<ViolationDetailsCubit>(context);
+  }
+
+  @override
+  void dispose() {
+    carouselController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +33,7 @@ class _StudentsIdsCarousel extends StatelessWidget {
           carouselItems.add(_buildUniversityId(context, state, index: i));
         }
 
-        if (context.read<ViolationDetailsCubit>().isViolationPending()) {
+        if (cubit.isViolationPending()) {
           for (var i = 0; i < state.images.length; i++) {
             carouselItems.add(
               _buildPersonalIdImage(
@@ -44,27 +64,37 @@ class _StudentsIdsCarousel extends StatelessWidget {
                   ? _buildWidgetForEmptyItems(context)
                   : (carouselItems.length == 1)
                   ? _buildWidgetForOneItem(context, child: carouselItems.first)
-                  : CarouselView(
-                    reverse: true,
-                    elevation: 10,
-                    itemExtent: 300.w,
-                    shrinkExtent: 300.w,
-                    enableSplash: false,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 20.h,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      side: BorderSide(
-                        width: 1.sp,
-                        color: Theme.of(context).colorScheme.outline,
+                  : BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
+                    listenWhen:
+                        (_, current) =>
+                            current.status ==
+                            ViolationDetailsStatus.updateCarousel,
+                    listener: (context, state) {
+                      carouselController.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                      );
+                    },
+                    child: CarouselView(
+                      elevation: 10,
+                      itemExtent: 300.w,
+                      shrinkExtent: 300.w,
+                      enableSplash: false,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 20.h,
                       ),
-                      borderRadius: BorderRadius.circular(20.r),
+                      shape: RoundedRectangleBorder(
+                        side: BorderSide(
+                          width: 1.sp,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      controller: carouselController,
+                      children: carouselItems.reversed.toList(),
                     ),
-                    controller: CarouselController(
-                      initialItem: carouselItems.length - 1,
-                    ),
-                    children: carouselItems,
                   ),
         );
       },
@@ -106,12 +136,12 @@ class _StudentsIdsCarousel extends StatelessWidget {
               description: AppStrings.studentAlreadyAdded,
             );
           } else {
-            context.read<ViolationDetailsCubit>().addStudentInfo(code, index);
+            cubit.addStudentInfo(code, index);
           }
         }
       },
       onDeletePressed: () {
-        context.read<ViolationDetailsCubit>().deleteStudentId(index);
+        cubit.deleteStudentId(index);
       },
       child: Container(
         alignment: Alignment.center,
@@ -164,9 +194,7 @@ class _StudentsIdsCarousel extends StatelessWidget {
         }
       },
       onDeletePressed: () async {
-        final success = await context.read<ViolationDetailsCubit>().deleteImage(
-          index,
-        );
+        final success = await cubit.deleteImage(index);
         if (!success && context.mounted) {
           AppToast.show(
             context: context,

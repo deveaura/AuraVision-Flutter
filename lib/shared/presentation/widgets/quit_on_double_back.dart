@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,21 +16,26 @@ class QuitOnDoubleBack extends StatefulWidget {
   State<QuitOnDoubleBack> createState() {
     return _QuitOnDoubleBackState();
   }
-
-  // final Widget child;
 }
 
 class _QuitOnDoubleBackState extends State<QuitOnDoubleBack> {
-  DateTime? currentBackPressTime;
-  bool canPopNow = false;
-  int coolDownSeconds = 2;
+  DateTime? _lastBackPressTime;
+  bool _canPopNow = false;
+  Timer? _coolDownTimer;
 
-  void onPopInvokedWithResult(bool didPop, result) {
-    DateTime now = DateTime.now();
-    if (currentBackPressTime == null ||
-        now.difference(currentBackPressTime!) >
-            Duration(seconds: coolDownSeconds)) {
-      currentBackPressTime = now;
+  @override
+  void dispose() {
+    _coolDownTimer?.cancel();
+    Fluttertoast.cancel();
+    super.dispose();
+  }
+
+  void _onPopInvokedWithResult(bool didPop, result) {
+    final now = DateTime.now();
+    // first back-press or after cool-down expired
+    if (_lastBackPressTime == null ||
+        now.difference(_lastBackPressTime!) > Duration(seconds: 2)) {
+      _lastBackPressTime = now;
       Fluttertoast.showToast(
         msg: AppStrings.tabAgainToQuit.tr(),
         fontSize: 20.sp,
@@ -38,25 +45,22 @@ class _QuitOnDoubleBackState extends State<QuitOnDoubleBack> {
         gravity: ToastGravity.TOP,
         toastLength: Toast.LENGTH_LONG,
       );
-      Future.delayed(Duration(seconds: coolDownSeconds), () {
-        // Disable pop invoke and close the toast after 2s timeout
-        setState(() {
-          canPopNow = false;
-        });
+      // schedule cool-down reset
+      _coolDownTimer?.cancel();
+      _coolDownTimer = Timer(Duration(seconds: 2), () {
+        if (!mounted) return;
+        setState(() => _canPopNow = false);
         Fluttertoast.cancel();
       });
-      // Ok, let user exit app on the next back press
-      setState(() {
-        canPopNow = true;
-      });
+      setState(() => _canPopNow = true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: canPopNow,
-      onPopInvokedWithResult: onPopInvokedWithResult,
+      canPop: _canPopNow,
+      onPopInvokedWithResult: _onPopInvokedWithResult,
       child: widget.child,
     );
   }

@@ -97,4 +97,14 @@ class CamerasCubit extends Cubit<CamerasState> {
     );
     await load();
   }
+
+  void toggleSearch({bool? isSearchEnabled}) {
+    emit(
+      state.copyWith(
+        isSearchEnabled: isSearchEnabled ?? !state.isSearchEnabled,
+        activeSearch: state.activeSearch,
+        activeFloorFilter: state.activeFloorFilter,
+      ),
+    );
+  }
 }

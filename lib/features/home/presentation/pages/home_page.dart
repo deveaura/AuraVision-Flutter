@@ -9,7 +9,6 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
-import '../../../../shared/presentation/widgets/quit_on_double_back.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -38,72 +37,71 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final cubit = BlocProvider.of<HomeCubit>(context);
-    return QuitOnDoubleBack(
-      child: Scaffold(
-        body: SafeArea(
-          child: BlocBuilder<HomeCubit, HomeState>(
-            buildWhen:
-                (_, current) => current.isAnyOf([
-                  (state) => state.status == HomeStatus.connecting,
-                  (state) => state.status == HomeStatus.connected,
-                  (state) => state.status == HomeStatus.error,
-                ]),
-            builder: (context, state) {
-              if (state.status == HomeStatus.connecting) {
-                return LoadingDialog();
-              } else if (state.status == HomeStatus.connected) {
-                return Column(
-                  children: [
-                    _HomeAppBar(),
-                    Expanded(
-                      child: PageView(
-                        controller: cubit.pageController,
-                        onPageChanged: (newIndex) {
-                          cubit.changePage(CurrentHomePage.values[newIndex]);
-                        },
-                        children: [
-                          ViolationsPage(),
-                          CamerasPage(),
-                          ProcessedViolationsPage(),
-                          ProfilePage(),
-                        ],
-                      ),
-                    ),
-                    CustomNavigationBar(
-                      items: [
-                        CustomNavigationItem(
-                          title: AppStrings.violations,
-                          asset: ScalableAsset.banned,
-                        ),
-                        CustomNavigationItem(
-                          title: AppStrings.cameras,
-                          asset: ScalableAsset.surveillanceCamera,
-                        ),
-                        CustomNavigationItem(
-                          title: AppStrings.records,
-                          asset: ScalableAsset.tasks,
-                        ),
-                        CustomNavigationItem(
-                          title: AppStrings.myAccount,
-                          asset: ScalableAsset.person,
-                        ),
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: BlocBuilder<HomeCubit, HomeState>(
+          buildWhen:
+              (_, current) => current.isAnyOf([
+                (state) => state.status == HomeStatus.connecting,
+                (state) => state.status == HomeStatus.connected,
+                (state) => state.status == HomeStatus.error,
+              ]),
+          builder: (context, state) {
+            if (state.status == HomeStatus.connecting) {
+              return LoadingDialog();
+            } else if (state.status == HomeStatus.connected) {
+              return Column(
+                children: [
+                  _HomeAppBar(),
+                  Expanded(
+                    child: PageView(
+                      controller: cubit.pageController,
+                      onPageChanged: (newIndex) {
+                        cubit.changePage(CurrentHomePage.values[newIndex]);
+                      },
+                      children: [
+                        ViolationsPage(),
+                        CamerasPage(),
+                        ProcessedViolationsPage(),
+                        ProfilePage(),
                       ],
                     ),
-                  ],
-                );
-              } else {
-                return Center(
-                  child:
-                      Text(
-                        AppStrings.somethingWentWrong,
-                        style: AppStyles.f20w400.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ).tr(),
-                );
-              }
-            },
-          ),
+                  ),
+                  CustomNavigationBar(
+                    items: [
+                      CustomNavigationItem(
+                        title: AppStrings.violations,
+                        asset: ScalableAsset.banned,
+                      ),
+                      CustomNavigationItem(
+                        title: AppStrings.cameras,
+                        asset: ScalableAsset.surveillanceCamera,
+                      ),
+                      CustomNavigationItem(
+                        title: AppStrings.records,
+                        asset: ScalableAsset.tasks,
+                      ),
+                      CustomNavigationItem(
+                        title: AppStrings.myAccount,
+                        asset: ScalableAsset.person,
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            } else {
+              return Center(
+                child:
+                    Text(
+                      AppStrings.somethingWentWrong,
+                      style: AppStyles.f20w400.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ).tr(),
+              );
+            }
+          },
         ),
       ),
     );

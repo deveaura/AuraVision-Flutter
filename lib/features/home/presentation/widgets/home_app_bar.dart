@@ -17,13 +17,14 @@ class _HomeAppBar extends StatelessWidget {
               asset: ScalableAsset.notification,
             ),
             Expanded(
-              child: Text(
-                AppStrings.auraVision,
-                textAlign: TextAlign.center,
-                style: AppStyles.appBarLogoStyle.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
+              child:
+                  Text(
+                    AppStrings.auraVision,
+                    textAlign: TextAlign.center,
+                    style: AppStyles.appBarLogoStyle.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ).tr(),
             ),
             _buildCustomIconButton(
               context,

@@ -52,6 +52,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   Widget build(BuildContext context) {
     final videoUrl = cubit.state.violation.videoUrl;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
           listener: (context, state) {

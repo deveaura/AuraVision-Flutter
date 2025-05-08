@@ -28,14 +28,16 @@ class CustomNavigationBar extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.sp),
+          padding: EdgeInsets.symmetric(horizontal: 20.sp),
           child: Row(
-            children: List<_NavigationBarItem>.generate(
+            children: List<Widget>.generate(
               items.length,
-              (index) => _NavigationBarItem(
-                index: index,
-                title: items[index].title,
-                asset: items[index].asset,
+              (index) => Expanded(
+                child: _NavigationBarItem(
+                  index: index,
+                  title: items[index].title,
+                  asset: items[index].asset,
+                ),
               ),
             ),
           ),

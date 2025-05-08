@@ -73,7 +73,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: _buildInfoRow(
                       context,
                       icon: ScalableAsset.universityBuilding,
-                      title: "${AppStrings.workPlace}:",
+                      title: "${AppStrings.workPlace.tr()}:",
                       value: state.model!.campusArea.description,
                     ),
                   ),
@@ -83,7 +83,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: _buildInfoRow(
                       context,
                       icon: ScalableAsset.universityBuilding,
-                      title: "${AppStrings.jobTitle}:",
+                      title: "${AppStrings.jobTitle.tr()}:",
                       value: state.model!.profile.jobTitle,
                     ),
                   ),
@@ -91,14 +91,14 @@ class _ProfilePageState extends State<ProfilePage> {
                   _buildInfoRow(
                     context,
                     icon: Icons.home,
-                    title: "${AppStrings.homeAddress}:",
+                    title: "${AppStrings.homeAddress.tr()}:",
                     value: state.model!.profile.address,
                   ),
                   35.verticalSpace,
                   _buildInfoRow(
                     context,
                     icon: Icons.phone,
-                    title: "${AppStrings.phoneNumber}:",
+                    title: "${AppStrings.phoneNumber.tr()}:",
                     value: state.model!.profile.phoneNumber,
                   ),
                 ],

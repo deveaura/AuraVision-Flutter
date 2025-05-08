@@ -30,7 +30,8 @@ class BarcodeScannerCubit extends Cubit<BarcodeScannerState> {
       final cam = cameras.first;
       controller = CameraController(
         cam,
-        ResolutionPreset.medium,
+        fps: 24,
+        ResolutionPreset.high,
         enableAudio: false,
         imageFormatGroup:
             Platform.isAndroid
@@ -57,7 +58,6 @@ class BarcodeScannerCubit extends Cubit<BarcodeScannerState> {
     try {
       final input = _makeInput(image);
       if (input == null) return;
-      await Future.delayed(const Duration(milliseconds: 300));
 
       final barcodes = await _scanner.processImage(input);
       for (final code in barcodes) {

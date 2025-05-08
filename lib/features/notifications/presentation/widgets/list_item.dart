@@ -27,7 +27,8 @@ class _ListItemState extends State<_ListItem> {
           duration: const Duration(milliseconds: 200),
           child: ListTile(
             onTap:
-                (notification.isRead)
+                (notification.isRead ||
+                        widget.viewMode == NotificationsViewMode.campus)
                     ? null
                     : () {
                       context.read<NotificationsCubit>().markAsReadApi(
@@ -40,7 +41,8 @@ class _ListItemState extends State<_ListItem> {
                     },
             minLeadingWidth: 0,
             leading:
-                (notification.isRead)
+                (notification.isRead ||
+                        widget.viewMode == NotificationsViewMode.campus)
                     ? null
                     : Padding(
                       padding: EdgeInsets.only(top: 2.5.sp),
@@ -74,7 +76,8 @@ class _ListItemState extends State<_ListItem> {
               ],
             ),
             subtitle:
-                (!notification.isRead)
+                !(notification.isRead ||
+                        widget.viewMode == NotificationsViewMode.campus)
                     ? null
                     : TextScroll(
                       widget.notification.message,

@@ -26,7 +26,6 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initSingletons();
-  EasyLocalization.logger.enableBuildModes = [];
   runApp(
     EasyLocalization(
       supportedLocales: const [AppLocals.englishLocal, AppLocals.arabicLocal],
@@ -88,7 +87,7 @@ Dio _newDioInstance() {
         requestHeader: true,
         requestBody: true,
         responseBody: false,
-        enabled: true,
+        enabled: false,
         filter: (options, args) {
           // don't print requests with uris containing '/posts'
           // if (options.path.contains('/posts')) {

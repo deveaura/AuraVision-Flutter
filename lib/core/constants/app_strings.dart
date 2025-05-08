@@ -3,134 +3,132 @@
 ///
 class AppStrings {
   // Login related strings
-  static const login = "تسجيل الدخول";
-  static const username = "اسم المستخدم";
-  static const password = "كلمة السر";
-  static const rememberMe = "تذكرني";
+  static const login = "login";
+  static const username = "username";
+  static const password = "password";
+  static const rememberMe = "rememberMe";
 
   // Home related strings
-  static const auraVision = "AuraVision";
-  static const myAccount = "حسابي";
-  static const records = "سجلات";
-  static const cameras = "كاميرات";
-  static const violations = "مخالفات";
-  static const tabAgainToQuit = "اضغط مجدداً للخروج";
+  static const auraVision = "auraVision";
+  static const myAccount = "myAccount";
+  static const records = "records";
+  static const cameras = "cameras";
+  static const violations = "violations";
+  static const tabAgainToQuit = "tabAgainToQuit";
 
   // Violations page
-  static const violationType = "نوع المخالفة";
-  static const priority = "الأولوية";
+  static const violationType = "violationType";
+  static const priority = "priority";
 
   // Violation details page
-  static const violation = "المخالفة";
-  static const date = "التاريخ";
-  static const location = "الموقع";
-  static const camera = "الكاميرا";
-  static const notes = "ملاحظات";
-  static const scanUniversityId = "مسح بطاقة جامعية";
-  static const captureIdCard = "تصوير بطاقة تعريف";
-  static const confirm = "تأكيد";
-  static const deny = "نفي";
-  static const universityIdNumber = "الرقم الجامعي";
-  static const noStudentsAddedYet = "لم يتم إضافة طلاب بعد...";
-  static const noCamerasToUser = "لا يوجد كاميرات قابلة للاستخدام";
-  static const studentAlreadyAdded = "تمت إضافة هذا الطالب مسبقاً";
-  static const alignBarcodeInFrame =
-      "قم بمحاذاة الرمز البار كود داخل الإطار المراد مسحه ضوئياً";
+  static const violation = "violation";
+  static const date = "date";
+  static const location = "location";
+  static const camera = "camera";
+  static const notes = "notes";
+  static const scanUniversityId = "scanUniversityId";
+  static const captureIdCard = "captureIdCard";
+  static const confirm = "confirm";
+  static const deny = "deny";
+  static const universityIdNumber = "universityIdNumber";
+  static const noStudentsAddedYet = "noStudentsAddedYet";
+  static const noCamerasToUser = "noCamerasToUser";
+  static const studentAlreadyAdded = "studentAlreadyAdded";
+  static const alignBarcodeInFrame = "alignBarcodeInFrame";
 
   // Cameras page
-  static const floor = "طابق";
-  static const search = "ابحث";
-  static const all = "الكل";
+  static const floor = "floor";
+  static const search = "search";
+  static const all = "all";
 
   // Violation types
-  static const fighting = "مشاجرة";
-  static const knife = "حيازة سلاح أبيض";
-  static const weapon = "حيازة سلاح ناري";
-  static const smoking = "تدخين";
-  static const vaping = "تدخين إلكتروني";
-  static const alcohol = "مشروبات روحية";
-  static const theft = "سرقة";
-  static const sexualBehavior = "سلوك غير لائق";
-  static const idViolation = "لا بطاقة جامعية";
-  static const inappropriateClothing = "لباس غير لائق";
-  static const foodAndDrinks = "مشروبات وأطعمة";
-  static const ignoringSecurityInstructions = "تجاهل تعليمات";
-  static const securityReluctance = "إثارة قلق أمني";
-  static const unauthorizedAccess = "تجاوز للصلاحيات";
-  static const cheating = "غش";
-  static const other = "غير ذلك";
+  static const fighting = "fighting";
+  static const knife = "knife";
+  static const weapon = "weapon";
+  static const smoking = "smoking";
+  static const vaping = "vaping";
+  static const alcohol = "alcohol";
+  static const theft = "theft";
+  static const sexualBehavior = "sexualBehavior";
+  static const idViolation = "idViolation";
+  static const inappropriateClothing = "inappropriateClothing";
+  static const foodAndDrinks = "foodAndDrinks";
+  static const ignoringSecurityInstructions = "ignoringSecurityInstructions";
+  static const securityReluctance = "securityReluctance";
+  static const unauthorizedAccess = "unauthorizedAccess";
+  static const cheating = "cheating";
+  static const other = "other";
 
   // Violation priorities
-  static const priorityLow = "منخفضة";
-  static const priorityMedium = "متوسطة";
-  static const priorityHigh = "عالية";
-  static const priorityVeryHigh = "عالية جداً";
+  static const priorityLow = "priorityLow";
+  static const priorityMedium = "priorityMedium";
+  static const priorityHigh = "priorityHigh";
+  static const priorityVeryHigh = "priorityVeryHigh";
 
   // Violation time filter
-  static const today = "اليوم";
-  static const thisWeek = "هذا الأسبوع";
-  static const thisMonth = "هذا الشهر";
-  static const thisYear = "هذا العام";
+  static const today = "today";
+  static const thisWeek = "thisWeek";
+  static const thisMonth = "thisMonth";
+  static const thisYear = "thisYear";
 
   // Violation details page
-  static const violationDetails = "تفاصيل المخالفة";
-  static const confirmationLocalAuth = "قم بتوثيق هويتك لتأكيد المخالفة";
-  static const denyingLocalAuth = "قم بتوثيق هويتك لنفي المخالفة";
-  static const noDetectedViolation = "لا يوجد مخالفات مكتشفة";
+  static const violationDetails = "violationDetails";
+  static const confirmationLocalAuth = "confirmationLocalAuth";
+  static const denyingLocalAuth = "denyingLocalAuth";
+  static const noDetectedViolation = "noDetectedViolation";
 
   // Processed violations page
-  static const filtering = "الفلترة";
-  static const time = "الوقت";
-  static const applyChanges = "تطبيق التغيرات";
-  static const noNotes = "لا يوجد ملاحظات مسجلة.";
+  static const filtering = "filtering";
+  static const time = "time";
+  static const applyChanges = "applyChanges";
+  static const noNotes = "noNotes";
 
   // Profile page
-  static const workPlace = "مكان العمل";
-  static const jobTitle = "المسمى الوظيفي";
-  static const homeAddress = "عنوان السكن";
-  static const phoneNumber = "رقم الموبايل";
+  static const workPlace = "workPlace";
+  static const jobTitle = "jobTitle";
+  static const homeAddress = "homeAddress";
+  static const phoneNumber = "phoneNumber";
 
   // Settings page
-  static const settings = "الإعدادات";
-  static const theme = "الوضع";
-  static const lightTheme = "وضع فاتح";
-  static const darkTheme = "وضع عاتم";
-  static const appLanguage = "لغة التطبيق";
-  static const arabic = "العربية";
-  static const english = "الإنكليزية";
-  static const logout = "تسجيل الخروج";
-  static const doYouWantLogout = "هل تريد تسجيل الخروج ؟";
-  static const yes = "نعم";
-  static const no = "لا";
+  static const settings = "settings";
+  static const theme = "theme";
+  static const lightTheme = "lightTheme";
+  static const darkTheme = "darkTheme";
+  static const appLanguage = "appLanguage";
+  static const arabic = "arabic";
+  static const english = "english";
+  static const logout = "logout";
+  static const doYouWantLogout = "doYouWantLogout";
+  static const yes = "yes";
+  static const no = "no";
 
   // Notifications page
-  static const notifications = "الإشعارات";
-  static const public = "عامة";
-  static const private = "خاصة";
+  static const notifications = "notifications";
+  static const public = "public";
+  static const private = "private";
 
   // Create violations page
-  static const addViolation = "إضافة مخالفة";
-  static const errorSelectAType = "يجب تحديد نوع المخالفة";
-  static const errorInputAnyInfo = "يجب ادخال معلومات طالب واحد على الأقل";
+  static const addViolation = "addViolation";
+  static const errorSelectAType = "errorSelectAType";
+  static const errorInputAnyInfo = "errorInputAnyInfo";
 
   // Error & Status strings
-  static const success = "تمت العملية";
-  static const errorOccurred = "حدث خطأ!";
-  static const contactTechnicalSupport = "قم بالتواصل مع قسم الدعم الفني";
-  static const retry = "أعد المحاولة";
-  static const close = "إغلاق";
-  static const sessionExpired = "انتهت صلاحية الجلسة";
-  static const youHaveToLoginAgain = "يجب عليك تسجيل الدخول من جديد";
-  static const serverConnectionError = "حصل خطأ في الاتصال بالمخدم";
-  static const serverError = "حصل خطأ في المخدم";
-  static const networkError = "هناك مشكلة في الاتصال بالشبكة";
-  static const dataParsingError = "حصل خطأ في معالجة البيانات";
-  static const unexpectedError = "حصل خطأ غير متوقع";
-  static const unauthorizedError = "لا تتملك صلاحية للقيام بهذا الأمر";
-  static const somethingWentWrong = "حدث خطأ ما";
-  static const nothingToShow = "لا يوجد شيء للعرض";
-  static const errorEmpty = "لا يمكن ترك هذا الحقل فارغ";
-  static const securityRequired = "مشكلة في الأمان";
-  static const deviceLockRequired =
-      "يرجى إعداد رمز مرور أو نمط أو بصمة حيوية للجهاز في الإعدادات للمتابعة.";
+  static const success = "success";
+  static const errorOccurred = "errorOccurred";
+  static const contactTechnicalSupport = "contactTechnicalSupport";
+  static const retry = "retry";
+  static const close = "close";
+  static const sessionExpired = "sessionExpired";
+  static const youHaveToLoginAgain = "youHaveToLoginAgain";
+  static const serverConnectionError = "serverConnectionError";
+  static const serverError = "serverError";
+  static const networkError = "networkError";
+  static const dataParsingError = "dataParsingError";
+  static const unexpectedError = "unexpectedError";
+  static const unauthorizedError = "unauthorizedError";
+  static const somethingWentWrong = "somethingWentWrong";
+  static const nothingToShow = "nothingToShow";
+  static const errorEmpty = "errorEmpty";
+  static const securityRequired = "securityRequired";
+  static const deviceLockRequired = "deviceLockRequired";
 }

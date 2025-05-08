@@ -45,6 +45,7 @@ class AppTheme {
     brightness: Brightness.dark,
   ).copyWith(
     surface: AppColors.blackColor,
+
     onSurface: AppColors.offWhiteColor,
     surfaceContainer: AppColors.darkGreyColor,
     onSurfaceVariant: AppColors.offWhiteColor,

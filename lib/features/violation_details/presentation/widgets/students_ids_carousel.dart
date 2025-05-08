@@ -211,17 +211,57 @@ class _StudentsIdsCarouselState extends State<_StudentsIdsCarousel> {
         ).colorScheme.primaryContainer.withValues(alpha: 0.4),
         child:
             (isNetworkImage)
-                ? NetworkImagePreview(
-                  imageUrl:
-                      "${ApiUrls.baseApiUrl}${state.violation.images[index].url}",
-                  borderRadius: BorderRadius.circular(20.r),
-                )
-                : Image.memory(
-                  state.images[index],
-                  fit: BoxFit.contain,
-                  width: double.infinity,
-                  height: double.infinity,
-                ),
+                ? _buildNetworkImage(context, state, index)
+                : _buildMemoryImage(context, state, index),
+      ),
+    );
+  }
+
+  Widget _buildMemoryImage(
+    BuildContext context,
+    ViolationDetailsState state,
+    int index,
+  ) {
+    final imageData = state.images[index];
+    return GestureDetector(
+      onTap:
+          () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ImageViewer(imageData: imageData),
+            ),
+          ),
+      child: Hero(
+        tag: imageData.hashCode,
+        child: Image.memory(
+          imageData,
+          fit: BoxFit.contain,
+          width: double.infinity,
+          height: double.infinity,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNetworkImage(
+    BuildContext context,
+    ViolationDetailsState state,
+    int index,
+  ) {
+    final imageUrl =
+        "${ApiUrls.baseApiUrl}${state.violation.images[index].url}";
+    return GestureDetector(
+      onTap:
+          () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ImageViewer(imageUrl: imageUrl),
+            ),
+          ),
+      child: Hero(
+        tag: imageUrl,
+        child: NetworkImagePreview(
+          imageUrl: imageUrl,
+          borderRadius: BorderRadius.circular(20.r),
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:auravision/shared/presentation/widgets/image_viewer.dart';
 import 'package:camera/camera.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';

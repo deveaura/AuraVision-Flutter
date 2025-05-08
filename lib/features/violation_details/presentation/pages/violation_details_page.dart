@@ -43,10 +43,17 @@ class ViolationDetailsPage extends StatefulWidget {
 
 class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   late final ViolationDetailsCubit cubit;
+  late final ViolationsCubit violationsCubit;
   @override
   void initState() {
     super.initState();
     cubit = BlocProvider.of<ViolationDetailsCubit>(context);
+  }
+
+  @override
+  void dispose() {
+    violationsCubit.getDetectedViolationsApi(context);
+    super.dispose();
   }
 
   @override

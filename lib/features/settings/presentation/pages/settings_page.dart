@@ -35,6 +35,7 @@ class SettingsPage extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
+                    //  Theme section
                     60.verticalSpace,
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20.sp),
@@ -56,6 +57,8 @@ class SettingsPage extends StatelessWidget {
                       ).colorScheme.outline.withValues(alpha: 0.5),
                       thickness: 1.sp,
                     ),
+
+                    //  Language section
                     20.verticalSpace,
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20.sp),
@@ -74,11 +77,34 @@ class SettingsPage extends StatelessWidget {
                       ).colorScheme.outline.withValues(alpha: 0.5),
                       thickness: 1.sp,
                     ),
+
+                    //  Notification sound section
+                    20.verticalSpace,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.sp),
+                      child: _buildSectionHeader(
+                        context,
+                        title: AppStrings.notificationSound.tr(),
+                        icon: Icons.notifications,
+                      ),
+                    ),
+                    20.verticalSpace,
+                    _buildNotificationSoundRadioButtons(context),
+                    40.verticalSpace,
+                    Divider(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outline.withValues(alpha: 0.5),
+                      thickness: 1.sp,
+                    ),
+
+                    //  Logout button section
                     20.verticalSpace,
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 5.sp),
                       child: _buildLogoutButton(context),
                     ),
+                    40.verticalSpace,
                   ],
                 ),
               ),
@@ -168,6 +194,36 @@ class SettingsPage extends StatelessWidget {
     if (context.mounted) {
       context.goNamed(AppRoutes.splashScreen);
     }
+  }
+
+  Widget _buildNotificationSoundRadioButtons(BuildContext context) {
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
+        final currentSound = state.notificationSound;
+        return Column(
+          children: [
+            _CustomRadioListTile<String>(
+              value: 'default',
+              groupValue: currentSound,
+              title: AppStrings.defaultSound,
+              onChanged:
+                  (value) => context.read<SettingsCubit>().setNotificationSound(
+                    value!,
+                  ),
+            ),
+            _CustomRadioListTile<String>(
+              value: 'special',
+              groupValue: currentSound,
+              title: AppStrings.specialSound,
+              onChanged:
+                  (value) => context.read<SettingsCubit>().setNotificationSound(
+                    value!,
+                  ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _buildLogoutButton(BuildContext context) {

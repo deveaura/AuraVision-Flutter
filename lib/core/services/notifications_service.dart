@@ -3,8 +3,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../firebase_options.dart';
+import '../constants/app_preferences.dart';
 
 // Create a top-level variable for local notifications plugin
 final _localNotifications = FlutterLocalNotificationsPlugin();
@@ -72,23 +74,38 @@ Future<void> _showNotification(RemoteMessage message) async {
         notification.hashCode,
         notification.title,
         notification.body,
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'high_importance_channel',
-            'High Importance Notifications',
-            channelDescription:
-                'This channel is used for important notifications.',
-            importance: Importance.high,
-            priority: Priority.high,
-            icon: '@drawable/ic_stat_aura_vision',
-          ),
-        ),
+        await _getNotificationDetails(),
         payload: message.data.toString(),
       );
     }
   } catch (e) {
     debugPrint('Error showing notification: $e');
   }
+}
+
+Future<NotificationDetails> _getNotificationDetails() async {
+  final pref = await SharedPreferencesWithCache.create(
+    cacheOptions: SharedPreferencesWithCacheOptions(
+      allowList: AppPreferences.allowedList.toSet(),
+    ),
+  );
+  final selectedSound =
+      pref.getString(AppPreferences.notificationSound) ?? 'default';
+
+  final androidDetails = AndroidNotificationDetails(
+    'high_importance_channel',
+    'High Importance Notifications',
+    channelDescription: 'This channel is used for important notifications.',
+    importance: Importance.high,
+    priority: Priority.high,
+    sound:
+        (selectedSound == 'special')
+            ? RawResourceAndroidNotificationSound('special_voice')
+            : null,
+    icon: '@drawable/ic_stat_aura_vision',
+  );
+
+  return NotificationDetails(android: androidDetails);
 }
 
 class NotificationsService {

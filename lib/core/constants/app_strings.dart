@@ -97,6 +97,9 @@ class AppStrings {
   static const appLanguage = "appLanguage";
   static const arabic = "arabic";
   static const english = "english";
+  static const notificationSound = "notificationSound";
+  static const defaultSound = "defaultSound";
+  static const specialSound = "specialSound";
   static const logout = "logout";
   static const doYouWantLogout = "doYouWantLogout";
   static const yes = "yes";

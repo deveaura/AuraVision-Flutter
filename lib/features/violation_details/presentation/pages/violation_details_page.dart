@@ -293,7 +293,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
       height: 47.h,
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
           width: 0.5.sp,

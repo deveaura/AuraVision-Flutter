@@ -28,7 +28,7 @@ class _ViolationListItem extends StatelessWidget {
           context.goNamed(AppRoutes.violationDetails, extra: violation);
         },
         elevation: 0,
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(

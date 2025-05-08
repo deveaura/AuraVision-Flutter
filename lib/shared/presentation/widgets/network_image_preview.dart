@@ -27,13 +27,13 @@ class NetworkImagePreview extends StatelessWidget {
       height: height,
       placeholder:
           (context, url) => Shimmer.fromColors(
-            baseColor: Theme.of(context).colorScheme.surfaceContainer,
+            baseColor: Theme.of(context).colorScheme.surfaceContainerHigh,
             highlightColor: Theme.of(context).colorScheme.primaryContainer,
             direction: ShimmerDirection.ltr,
             child: Container(
               clipBehavior: Clip.hardEdge,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: borderRadius,
               ),
             ),

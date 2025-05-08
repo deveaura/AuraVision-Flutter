@@ -24,8 +24,9 @@ class AppTheme {
     brightness: Brightness.light,
   ).copyWith(
     surface: AppColors.whiteColor,
+    surfaceContainer: AppColors.whiteColor,
+    surfaceContainerHigh: AppColors.offWhiteColor,
     onSurface: AppColors.blackColor,
-    surfaceContainer: AppColors.offWhiteColor,
     onSurfaceVariant: AppColors.blackColor,
     primary: AppColors.yellowColor,
     onPrimary: AppColors.whiteColor,
@@ -45,9 +46,9 @@ class AppTheme {
     brightness: Brightness.dark,
   ).copyWith(
     surface: AppColors.blackColor,
-
+    surfaceContainer: AppColors.greyColor,
+    surfaceContainerHigh: AppColors.darkGreyColor,
     onSurface: AppColors.offWhiteColor,
-    surfaceContainer: AppColors.darkGreyColor,
     onSurfaceVariant: AppColors.offWhiteColor,
     primary: AppColors.yellowColor,
     onPrimary: AppColors.whiteColor,

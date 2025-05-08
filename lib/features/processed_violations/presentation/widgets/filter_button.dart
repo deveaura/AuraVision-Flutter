@@ -25,7 +25,7 @@ class _FilterButton extends StatelessWidget {
             (isBottomSheetMode)
                 ? (isSelected)
                     ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.surfaceContainer
+                    : Theme.of(context).colorScheme.surfaceContainerHigh
                 : (onPressed != null)
                 ? Theme.of(context).colorScheme.onSurface
                 : Theme.of(

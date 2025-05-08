@@ -175,11 +175,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
       color:
           (isSelected)
               ? Theme.of(context).colorScheme.onSurface
-              : Theme.of(context).colorScheme.surfaceContainer,
+              : Theme.of(context).colorScheme.surfaceContainerHigh,
       disabledColor:
           (isSelected)
               ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
-              : Theme.of(context).colorScheme.surfaceContainer,
+              : Theme.of(context).colorScheme.surfaceContainerHigh,
       padding: EdgeInsets.symmetric(vertical: 15.sp, horizontal: 25.sp),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       height: 40.sp,

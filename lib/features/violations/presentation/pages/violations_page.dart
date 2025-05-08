@@ -82,7 +82,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
                 itemCount: state.violations.length,
                 itemBuilder: (context, index) {
                   return Padding(
-                    padding: EdgeInsets.only(top: (index == 0) ? 20.h : 0),
+                    padding: EdgeInsets.only(top: (index == 0) ? 50.h : 0),
                     child: _ViolationListItem(
                       violation: state.violations[index],
                     ),

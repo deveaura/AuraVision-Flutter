@@ -134,7 +134,7 @@ class _SearchFilterState extends State<_SearchFilter> {
                         ),
                       ),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceContainer,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               contentPadding: EdgeInsets.symmetric(
                 vertical: 5.sp,
                 horizontal: 10.sp,
@@ -228,7 +228,7 @@ class _SearchFilterState extends State<_SearchFilter> {
                 ? Theme.of(context).colorScheme.onSurface.withValues(
                   alpha: (isDisabled) ? 0.7 : 1,
                 )
-                : Theme.of(context).colorScheme.surfaceContainer,
+                : Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(

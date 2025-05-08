@@ -44,7 +44,7 @@ class CameraListItem extends StatelessWidget {
           );
         },
         elevation: 0,
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),

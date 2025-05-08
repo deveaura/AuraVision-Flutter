@@ -30,7 +30,7 @@ class _ListItem extends StatelessWidget {
           context.goNamed(AppRoutes.violationDetails, extra: violation);
         },
         height: 90.sp,
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         padding: EdgeInsetsDirectional.only(start: 8.sp, end: 12.sp),
         child: Row(
           children: [

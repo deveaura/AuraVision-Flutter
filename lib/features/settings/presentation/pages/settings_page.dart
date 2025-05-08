@@ -8,9 +8,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_locals.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/services/notifications_service.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/notification_sound_enum.dart';
 import '../../../../shared/data/models/tokens_model.dart';
 import '../../../../shared/presentation/cubit/theme/theme_cubit.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
@@ -21,8 +23,21 @@ import '../widgets/confirmation_dialog.dart';
 
 part '../widgets/custom_radio_list_tile.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  late final SettingsCubit cubit;
+  @override
+  void initState() {
+    super.initState();
+    cubit = BlocProvider.of<SettingsCubit>(context);
+    cubit.initializeSoundSettings();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -199,26 +214,19 @@ class SettingsPage extends StatelessWidget {
   Widget _buildNotificationSoundRadioButtons(BuildContext context) {
     return BlocBuilder<SettingsCubit, SettingsState>(
       builder: (context, state) {
-        final currentSound = state.notificationSound;
         return Column(
           children: [
-            _CustomRadioListTile<String>(
-              value: 'default',
-              groupValue: currentSound,
+            _CustomRadioListTile<NotificationSound>(
+              value: NotificationSound.defaultSound,
+              groupValue: state.currentSound,
               title: AppStrings.defaultSound,
-              onChanged:
-                  (value) => context.read<SettingsCubit>().setNotificationSound(
-                    value!,
-                  ),
+              onChanged: (value) => cubit.setNotificationSound(value!),
             ),
-            _CustomRadioListTile<String>(
-              value: 'special',
-              groupValue: currentSound,
+            _CustomRadioListTile<NotificationSound>(
+              value: NotificationSound.specialSound,
+              groupValue: state.currentSound,
               title: AppStrings.specialSound,
-              onChanged:
-                  (value) => context.read<SettingsCubit>().setNotificationSound(
-                    value!,
-                  ),
+              onChanged: (value) => cubit.setNotificationSound(value!),
             ),
           ],
         );
@@ -233,6 +241,12 @@ class SettingsPage extends StatelessWidget {
           await getIt.unregister<TokensModel>();
           await getIt.unregister<ChannelsCredentialsModel>();
           await getIt.get<FlutterSecureStorage>().deleteAll();
+
+          final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
+          final notifications = getIt<NotificationsService>();
+          await notifications.messaging.unsubscribeFromTopic(
+            "campusArea$campusAreaId",
+          );
           if (context.mounted) context.goNamed(AppRoutes.splashScreen);
         } else if (state.status == SettingsStatus.error) {
           AppToast.show(
@@ -248,7 +262,7 @@ class SettingsPage extends StatelessWidget {
             context,
             title: AppStrings.doYouWantLogout,
             onConfirmPressed: () async {
-              await context.read<SettingsCubit>().logoutApi(context);
+              await cubit.logoutApi(context);
             },
             onDenyPressed: () => context.pop(),
           );
@@ -263,7 +277,6 @@ class SettingsPage extends StatelessWidget {
         ),
         title: Row(
           children: [
-            // SizedBox(width: 10.sp),
             Text(
               AppStrings.logout,
               style: AppStyles.f25w700.copyWith(

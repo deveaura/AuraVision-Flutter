@@ -4,27 +4,27 @@ enum SettingsStatus { initial, loading, success, error }
 
 final class SettingsState extends Equatable {
   final SettingsStatus status;
+  final NotificationSound currentSound;
   final String? errorMessage;
-  final String notificationSound;
 
   const SettingsState({
     this.status = SettingsStatus.initial,
+    this.currentSound = NotificationSound.defaultSound,
     this.errorMessage,
-    this.notificationSound = 'default',
   });
 
   SettingsState copyWith({
     SettingsStatus? status,
+    NotificationSound? currentSound,
     String? errorMessage,
-    String? notificationSound,
   }) {
     return SettingsState(
       status: status ?? this.status,
+      currentSound: currentSound ?? this.currentSound,
       errorMessage: errorMessage ?? this.errorMessage,
-      notificationSound: notificationSound ?? this.notificationSound,
     );
   }
 
   @override
-  List<Object?> get props => [status, errorMessage, notificationSound];
+  List<Object?> get props => [status, currentSound, errorMessage];
 }

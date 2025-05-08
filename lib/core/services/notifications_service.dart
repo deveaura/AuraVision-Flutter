@@ -6,19 +6,35 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../firebase_options.dart';
+import '../../shared/data/models/notification_sound_enum.dart';
 import '../constants/app_preferences.dart';
+import '../utilities/globals.dart';
 
 // Create a top-level variable for local notifications plugin
 final _localNotifications = FlutterLocalNotificationsPlugin();
 bool _isFlutterLocalNotificationsInitialized = false;
 
-// Setup channel for Android
-const _channel = AndroidNotificationChannel(
-  'high_importance_channel', // id
-  'High Importance Notifications', // title
-  description: 'This channel is used for important notifications.',
-  importance: Importance.high,
-);
+// Channel for Default Sound
+const String defaultSoundChannelId = 'aurora_vision_default_sound_channel';
+const AndroidNotificationChannel defaultSoundChannel =
+    AndroidNotificationChannel(
+      defaultSoundChannelId,
+      'Aurora Vision Notifications (Standard)',
+      description: 'General notifications with the standard system sound.',
+      sound: null,
+      importance: Importance.high,
+    );
+
+// Channel for Special Sound
+const String specialSoundChannelId = 'aurora_vision_special_sound_channel';
+const AndroidNotificationChannel specialSoundChannel =
+    AndroidNotificationChannel(
+      specialSoundChannelId,
+      'Aurora Vision Notifications (Special Alert)',
+      description: 'Important alerts with a special sound.',
+      sound: RawResourceAndroidNotificationSound('special_voice'),
+      importance: Importance.high,
+    );
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -33,38 +49,39 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await _showNotification(message);
 }
 
-// Extracted as a separate function so it can be used in both foreground and background
-Future<void> _setupLocalNotifications() async {
-  if (_isFlutterLocalNotificationsInitialized) {
-    return;
-  }
+Future<void> _setupLocalNotifications([
+  SharedPreferencesWithCache? pref,
+]) async {
+  final androidImpl =
+      _localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
 
-  // android initialization
-  await _localNotifications
-      .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-      >()
-      ?.requestNotificationsPermission();
+  await androidImpl?.requestNotificationsPermission(); // Request permissions
 
-  await _localNotifications
-      .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-      >()
-      ?.createNotificationChannel(_channel);
+  // Create both channels
+  await androidImpl?.createNotificationChannel(defaultSoundChannel);
+  await androidImpl?.createNotificationChannel(specialSoundChannel);
 
   const initializationSettingsAndroid = AndroidInitializationSettings(
     '@drawable/ic_stat_aura_vision',
   );
-
   const initializationSettings = InitializationSettings(
     android: initializationSettingsAndroid,
   );
 
-  await _localNotifications.initialize(initializationSettings);
-  _isFlutterLocalNotificationsInitialized = true;
+  if (!_isFlutterLocalNotificationsInitialized) {
+    // Initialize plugin only once
+    await _localNotifications.initialize(initializationSettings);
+    _isFlutterLocalNotificationsInitialized = true;
+  }
 }
 
-Future<void> _showNotification(RemoteMessage message) async {
+Future<void> _showNotification(
+  RemoteMessage message, [
+  SharedPreferencesWithCache? pref,
+]) async {
   try {
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
@@ -74,7 +91,7 @@ Future<void> _showNotification(RemoteMessage message) async {
         notification.hashCode,
         notification.title,
         notification.body,
-        await _getNotificationDetails(),
+        await _getNotificationDetails(pref),
         payload: message.data.toString(),
       );
     }
@@ -83,25 +100,43 @@ Future<void> _showNotification(RemoteMessage message) async {
   }
 }
 
-Future<NotificationDetails> _getNotificationDetails() async {
-  final pref = await SharedPreferencesWithCache.create(
-    cacheOptions: SharedPreferencesWithCacheOptions(
-      allowList: AppPreferences.allowedList.toSet(),
-    ),
-  );
-  final selectedSound =
-      pref.getString(AppPreferences.notificationSound) ?? 'default';
+Future<NotificationDetails> _getNotificationDetails(
+  SharedPreferencesWithCache? pref,
+) async {
+  pref ??= getIt.get<SharedPreferencesWithCache>();
 
+  final selectedSoundPreference =
+      pref.getString(AppPreferences.notificationSound) ??
+      NotificationSound.defaultSound.value;
+
+  String channelIdToUse;
+  AndroidNotificationSound? soundForPreOreo; // For Android < 8.0
+
+  if (selectedSoundPreference == NotificationSound.specialSound.value) {
+    channelIdToUse = specialSoundChannelId;
+    soundForPreOreo = RawResourceAndroidNotificationSound('special_voice');
+  } else {
+    channelIdToUse = defaultSoundChannelId;
+    soundForPreOreo = null; // Default system sound for pre-Oreo
+  }
+
+  // The channelName and channelDescription in AndroidNotificationDetails are more of a fallback
+  // for pre-Oreo systems or if the channel ID is somehow not found (which shouldn't happen here).
+  // For Android 8.0+, the properties from the actual channel (like its name and sound) will be used.
   final androidDetails = AndroidNotificationDetails(
-    'high_importance_channel',
-    'High Importance Notifications',
-    channelDescription: 'This channel is used for important notifications.',
-    importance: Importance.high,
+    channelIdToUse, // CRITICAL: Use the selected channel ID
+    (selectedSoundPreference == NotificationSound.specialSound.value)
+        ? specialSoundChannel
+            .name // Use the name from your channel definition
+        : defaultSoundChannel.name,
+    channelDescription:
+        (selectedSoundPreference == NotificationSound.specialSound.value)
+            ? specialSoundChannel
+                .description // Use the description from your channel definition
+            : defaultSoundChannel.description,
+    importance: Importance.high, // This should align with channel's importance
     priority: Priority.high,
-    sound:
-        (selectedSound == 'special')
-            ? RawResourceAndroidNotificationSound('special_voice')
-            : null,
+    sound: soundForPreOreo, // Sound for Android versions before 8.0
     icon: '@drawable/ic_stat_aura_vision',
   );
 
@@ -109,7 +144,7 @@ Future<NotificationDetails> _getNotificationDetails() async {
 }
 
 class NotificationsService {
-  NotificationsService();
+  final _pref = getIt.get<SharedPreferencesWithCache>();
   static final instance = NotificationsService();
   final messaging = FirebaseMessaging.instance;
   String fcmToken = "";
@@ -122,7 +157,7 @@ class NotificationsService {
     await instance._requestPermission();
 
     // Setup local notifications for foreground use
-    await _setupLocalNotifications();
+    await _setupLocalNotifications(instance._pref);
 
     // Setup message handlers
     await instance._setupMessageHandlers();
@@ -130,7 +165,6 @@ class NotificationsService {
     // Get the FCM token
     final token = await instance.messaging.getToken();
 
-    // Subscribe to a topic channel
     if (token == null) {
       debugPrint("ERROR: FCM Token is null");
     } else {
@@ -149,7 +183,7 @@ class NotificationsService {
   Future<void> _setupMessageHandlers() async {
     // foreground
     FirebaseMessaging.onMessage.listen((message) {
-      _showNotification(message);
+      _showNotification(message, _pref);
     });
 
     // background

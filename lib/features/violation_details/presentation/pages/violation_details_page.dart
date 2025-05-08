@@ -47,6 +47,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   @override
   void initState() {
     super.initState();
+    violationsCubit = BlocProvider.of<ViolationsCubit>(context);
     cubit = BlocProvider.of<ViolationDetailsCubit>(context);
   }
 

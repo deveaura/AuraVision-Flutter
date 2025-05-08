@@ -62,7 +62,6 @@ class LoginCubit extends Cubit<LoginState> {
             message: failure.toString(),
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) async {
         await _registerSingletons(

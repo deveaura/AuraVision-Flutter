@@ -209,7 +209,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
             addAutomaticKeepAlives: false,
             itemCount: state.model!.notifications.length,
             itemBuilder: (context, index) {
-              return _ListItem(notification: state.model!.notifications[index]);
+              return _ListItem(
+                notification: state.model!.notifications[index],
+                viewMode: state.viewMode,
+              );
             },
             separatorBuilder:
                 (context, index) => Divider(

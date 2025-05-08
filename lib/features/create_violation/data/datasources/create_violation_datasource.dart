@@ -9,10 +9,10 @@ import '../../../../shared/data/models/tokens_model.dart';
 class CreateViolationDatasource {
   Future<void> createViolation(
     int violationTypeId,
-    String notes,
     List<String> studentIds,
-    List<Uint8List> images,
-  ) async {
+    List<Uint8List> images, [
+    String? notes,
+  ]) async {
     await ApiService.post(
       url: ApiUrls.violations,
       authToken: getIt.get<TokensModel>().accessToken,

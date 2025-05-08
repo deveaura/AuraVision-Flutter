@@ -28,6 +28,7 @@ class ScalableAsset {
   static const reset = "$_baseIconsPath/reset.svg";
   static const scanner = "$_baseIconsPath/scanner.svg";
   static const search = "$_baseIconsPath/search.svg";
+  static const securityChecked = "$_baseIconsPath/security_checked.svg";
   static const securityGuard = "$_baseIconsPath/security_guard.svg";
   static const settings = "$_baseIconsPath/settings.svg";
   static const sexualBehavior = "$_baseIconsPath/sexual_behavior.svg";

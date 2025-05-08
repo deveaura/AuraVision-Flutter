@@ -1,42 +1,31 @@
 import 'dart:convert';
 
+import '../../../../shared/data/models/campus_area_model.dart';
 import '../../../../shared/data/models/image_model.dart';
 
 class ProfileModel {
-  final int id;
   final int roleId;
-  final int campusAreaId;
   final String username;
-  final DateTime createdAt;
-  final DateTime updatedAt;
   final Profile profile;
+  final CampusAreaModel campusArea;
 
   ProfileModel({
-    required this.id,
     required this.roleId,
-    required this.campusAreaId,
     required this.username,
-    required this.createdAt,
-    required this.updatedAt,
     required this.profile,
+    required this.campusArea,
   });
 
   ProfileModel copyWith({
-    int? id,
     int? roleId,
-    int? campusAreaId,
     String? username,
-    DateTime? createdAt,
-    DateTime? updatedAt,
     Profile? profile,
+    CampusAreaModel? campusArea,
   }) => ProfileModel(
-    id: id ?? this.id,
     roleId: roleId ?? this.roleId,
-    campusAreaId: campusAreaId ?? this.campusAreaId,
     username: username ?? this.username,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
     profile: profile ?? this.profile,
+    campusArea: campusArea ?? this.campusArea,
   );
 
   factory ProfileModel.fromJson(String str) =>
@@ -45,28 +34,21 @@ class ProfileModel {
   String toJson() => json.encode(toMap());
 
   factory ProfileModel.fromMap(Map<String, dynamic> json) => ProfileModel(
-    id: json["id"],
     roleId: json["role_id"],
-    campusAreaId: json["campus_area_id"],
     username: json["username"],
-    createdAt: DateTime.parse(json["created_at"]),
-    updatedAt: DateTime.parse(json["updated_at"]),
     profile: Profile.fromMap(json["profile"]),
+    campusArea: CampusAreaModel.fromMap(json["campus_area"]),
   );
 
   Map<String, dynamic> toMap() => {
-    "id": id,
     "role_id": roleId,
-    "campus_area_id": campusAreaId,
     "username": username,
-    "created_at": createdAt.toIso8601String(),
-    "updated_at": updatedAt.toIso8601String(),
     "profile": profile.toMap(),
+    "campus_area": campusArea.toMap(),
   };
 }
 
 class Profile {
-  final int id;
   final int userId;
   final String firstName;
   final String lastName;
@@ -78,7 +60,6 @@ class Profile {
   final ImageModel image;
 
   Profile({
-    required this.id,
     required this.userId,
     required this.firstName,
     required this.lastName,
@@ -91,7 +72,6 @@ class Profile {
   });
 
   Profile copyWith({
-    int? id,
     int? userId,
     String? firstName,
     String? lastName,
@@ -102,7 +82,6 @@ class Profile {
     DateTime? updatedAt,
     ImageModel? image,
   }) => Profile(
-    id: id ?? this.id,
     userId: userId ?? this.userId,
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
@@ -119,7 +98,6 @@ class Profile {
   String toJson() => json.encode(toMap());
 
   factory Profile.fromMap(Map<String, dynamic> json) => Profile(
-    id: json["id"],
     userId: json["user_id"],
     firstName: json["first_name"],
     lastName: json["last_name"],
@@ -132,7 +110,6 @@ class Profile {
   );
 
   Map<String, dynamic> toMap() => {
-    "id": id,
     "user_id": userId,
     "first_name": firstName,
     "last_name": lastName,

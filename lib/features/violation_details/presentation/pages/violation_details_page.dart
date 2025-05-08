@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -23,6 +22,7 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../violations/presentation/cubit/violations_cubit.dart';
 import '../cubit/violation_details_cubit.dart';
@@ -55,9 +55,12 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
       body: SafeArea(
         child: BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
           listener: (context, state) {
-            if (state.status == ViolationDetailsStatus.submitted) {
+            if (state.status == ViolationDetailsStatus.submitting) {
+              LoadingDialog.show(context);
+            } else if (state.status == ViolationDetailsStatus.submitted) {
               context.read<ViolationsCubit>().getDetectedViolationsApi(context);
-              context.pop();
+              context.pop(); // Dismiss LoadingDialog
+              context.pop(); // Close this page
             } else if (state.status == ViolationDetailsStatus.error) {
               AppToast.show(
                 context: context,
@@ -98,26 +101,29 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
     final cubit = BlocProvider.of<ViolationDetailsCubit>(context);
     return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
       builder: (context, state) {
+        final isLoading = state.status == ViolationDetailsStatus.submitting;
         return CustomMaterialButton(
-          onPressed: () async {
-            bool authenticated = await cubit.checkLocalAuthentication(
-              context,
-              localizedReason: AppStrings.confirmationLocalAuth.tr(),
-            );
+          onPressed:
+              (isLoading)
+                  ? null
+                  : () async {
+                    bool authenticated = await cubit.checkLocalAuthentication(
+                      context,
+                      localizedReason: AppStrings.confirmationLocalAuth.tr(),
+                    );
 
-            if (!authenticated) return;
+                    if (!authenticated) return;
 
-            final success = cubit.validateNotesField();
-            if (!success || !context.mounted) return;
+                    final success = cubit.validateNotesField();
+                    if (!success || !context.mounted) return;
 
-            cubit.updateViolationStatusApi(isConfirmed: true);
-          },
+                    cubit.updateViolationStatusApi(isConfirmed: true);
+                  },
           height: 50.sp,
           label: AppStrings.confirm,
           labelStyle: AppStyles.f18w800.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
-          isLoading: state.status == ViolationDetailsStatus.submitting,
         );
       },
     );
@@ -127,27 +133,30 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
     final cubit = BlocProvider.of<ViolationDetailsCubit>(context);
     return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
       builder: (context, state) {
+        final isLoading = state.status == ViolationDetailsStatus.submitting;
         return CustomMaterialButton(
-          onPressed: () async {
-            bool authenticated = await cubit.checkLocalAuthentication(
-              context,
-              localizedReason: AppStrings.denyingLocalAuth.tr(),
-            );
+          onPressed:
+              (isLoading)
+                  ? null
+                  : () async {
+                    bool authenticated = await cubit.checkLocalAuthentication(
+                      context,
+                      localizedReason: AppStrings.denyingLocalAuth.tr(),
+                    );
 
-            if (!authenticated) return;
+                    if (!authenticated) return;
 
-            final success = cubit.validateNotesField();
-            if (!success || !context.mounted) return;
+                    final success = cubit.validateNotesField();
+                    if (!success || !context.mounted) return;
 
-            cubit.updateViolationStatusApi(isConfirmed: false);
-          },
+                    cubit.updateViolationStatusApi(isConfirmed: false);
+                  },
           height: 50.sp,
           label: AppStrings.deny,
           labelStyle: AppStyles.f18w800.copyWith(
             color: Theme.of(context).colorScheme.surface,
           ),
           fillColor: Theme.of(context).colorScheme.onSurface,
-          isLoading: state.status == ViolationDetailsStatus.submitting,
         );
       },
     );
@@ -166,7 +175,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _ViolationInfoRow(
-                        title: "${AppStrings.violationType.tr()}:",
+                        title: "${AppStrings.violation.tr()}:",
                         value:
                             ViolationTypes.values
                                 .firstWhere(
@@ -244,10 +253,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
         padding: EdgeInsets.symmetric(horizontal: 38.w),
         child: FormBuilder(
           key: cubit.formKey,
-          child: CustomTextFormField(
-            label: AppStrings.notes,
-            validator: FormBuilderValidators.required(),
-          ),
+          child: CustomTextFormField(label: AppStrings.notes),
         ),
       );
     } else {
@@ -259,7 +265,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              "${AppStrings.notes}:",
+              "${AppStrings.notes.tr()}:",
               style: AppStyles.f20w400.copyWith(
                 decoration: TextDecoration.underline,
                 decorationColor: Theme.of(context).colorScheme.primary,
@@ -267,7 +273,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
               ),
             ),
             Text(
-              state.violation.notes ?? AppStrings.nothingToShow,
+              state.violation.notes ?? AppStrings.noNotes.tr(),
               style: AppStyles.f16w400.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),

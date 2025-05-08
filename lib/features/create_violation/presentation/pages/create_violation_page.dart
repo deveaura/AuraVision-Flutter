@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_assets.dart';
@@ -81,9 +80,6 @@ class _CreateViolationPageState extends State<CreateViolationPage> {
       child: CustomTextFormField(
         label: AppStrings.notes,
         prefixIcon: ScalableAsset.description,
-        validator: FormBuilderValidators.required(
-          errorText: AppStrings.errorEmpty,
-        ),
         prefixIconColor: Theme.of(context).colorScheme.primary,
       ),
     );

@@ -21,6 +21,7 @@ class AppStrings {
   static const priority = "الأولوية";
 
   // Violation details page
+  static const violation = "المخالفة";
   static const date = "التاريخ";
   static const location = "الموقع";
   static const camera = "الكاميرا";
@@ -75,6 +76,7 @@ class AppStrings {
   static const violationDetails = "تفاصيل المخالفة";
   static const confirmationLocalAuth = "قم بتوثيق هويتك لتأكيد المخالفة";
   static const denyingLocalAuth = "قم بتوثيق هويتك لنفي المخالفة";
+  static const noDetectedViolation = "لا يوجد مخالفات مكتشفة";
 
   // Processed violations page
   static const filtering = "الفلترة";
@@ -83,7 +85,8 @@ class AppStrings {
   static const noNotes = "لا يوجد ملاحظات مسجلة.";
 
   // Profile page
-  static const concernedParty = "الجهة المعنية";
+  static const workPlace = "مكان العمل";
+  static const jobTitle = "المسمى الوظيفي";
   static const homeAddress = "عنوان السكن";
   static const phoneNumber = "رقم الموبايل";
 
@@ -125,7 +128,7 @@ class AppStrings {
   static const unexpectedError = "حصل خطأ غير متوقع";
   static const unauthorizedError = "لا تتملك صلاحية للقيام بهذا الأمر";
   static const somethingWentWrong = "حدث خطأ ما";
-  static const nothingToShow = "لا يوجد شيء للعرض...";
+  static const nothingToShow = "لا يوجد شيء للعرض";
   static const errorEmpty = "لا يمكن ترك هذا الحقل فارغ";
   static const securityRequired = "مشكلة في الأمان";
   static const deviceLockRequired =

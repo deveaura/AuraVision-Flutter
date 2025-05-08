@@ -100,10 +100,9 @@ class CreateViolationCubit extends Cubit<CreateViolationState> {
   /// Returns null if there are not issues, and if any problem was found, an [errorMessage]
   /// is returned
   String? validateInput() {
+    formKey.currentState?.save();
     if (state.violationType == null) {
       return AppStrings.errorSelectAType;
-    } else if (!(formKey.currentState?.saveAndValidate() ?? false)) {
-      return "";
     } else if (state.images.isEmpty && state.studentIds.isEmpty) {
       return AppStrings.errorInputAnyInfo;
     } else {

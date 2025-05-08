@@ -7,7 +7,7 @@ import '../../../core/theme/app_styles.dart';
 class CustomMaterialButton extends StatelessWidget {
   final String label;
   final bool isLoading;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? fillColor;
   final Color? textColor;
   final BorderSide? borderSide;

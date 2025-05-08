@@ -24,6 +24,8 @@ class ApiUrls {
   static const personalNotifications = "/api/notifications/my-notifications";
   static const campusNotifications =
       "/api/notifications/my-campusArea-notifications";
+  static String markNotificationAsRead(int id) =>
+      "/api/notifications/$id/mark-as-read";
 
   // Shared urls
   static const violations = "/api/violations";

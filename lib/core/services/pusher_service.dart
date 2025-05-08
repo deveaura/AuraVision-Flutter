@@ -37,23 +37,26 @@ class PusherService {
     return instance;
   }
 
-  Future<void> subscribeToChannel(
+  Future<bool> subscribeToChannel(
     String channelName, {
     Function(dynamic)? onEvent,
   }) async {
     if (!_subscribedChannels.contains(channelName)) {
       await pusher.subscribe(channelName: channelName, onEvent: onEvent);
       _subscribedChannels.add(channelName);
+      return true;
     } else {
-      if (kDebugMode) debugPrint('Already subscribed to $channelName');
+      return false;
     }
   }
 
-  Future<void> unsubscribeFromChannel(String channelName) async {
+  Future<bool> unsubscribeFromChannel(String channelName) async {
     if (_subscribedChannels.contains(channelName)) {
       await pusher.unsubscribe(channelName: channelName);
       _subscribedChannels.remove(channelName);
+      return true;
     }
+    return false;
   }
 
   void onEvent(PusherEvent event) {

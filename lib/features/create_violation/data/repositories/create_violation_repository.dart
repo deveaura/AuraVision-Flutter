@@ -10,16 +10,16 @@ class CreateViolationRepository {
 
   TaskEither<Failure, void> createViolation({
     required int violationTypeId,
-    required String notes,
     required List<String> studentIds,
     required List<Uint8List> images,
+    String? notes,
   }) {
     return TaskEither.tryCatch(
       () async => await _datasource.createViolation(
         violationTypeId,
-        notes,
         studentIds,
         images,
+        notes,
       ),
       (error, stackTrace) {
         if (error is! DioException) {

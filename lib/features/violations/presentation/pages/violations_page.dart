@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
@@ -73,13 +74,29 @@ class _ViolationsPageState extends State<ViolationsPage> {
         } else if (state.status == ViolationsStatus.loaded &&
             state.violations.isEmpty) {
           return Center(
-            child:
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  ScalableAsset.securityChecked,
+                  height: 70.sp,
+                  width: 70.sp,
+                  colorFilter: ColorFilter.mode(
+                    Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.7),
+                    BlendMode.srcIn,
+                  ),
+                ),
+                30.verticalSpace,
                 Text(
-                  AppStrings.nothingToShow,
-                  style: AppStyles.f20w400.copyWith(
+                  AppStrings.noDetectedViolation,
+                  style: AppStyles.f18w400.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ).tr(),
+              ],
+            ),
           );
         } else {
           return Center(

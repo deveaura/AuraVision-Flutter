@@ -20,4 +20,11 @@ class NotificationsDatasource {
     );
     return NotificationsModel.fromMap(result.data['data']);
   }
+
+  Future<void> markPersonalNotificationAsRead(int id) async {
+    await ApiService.patch(
+      url: ApiUrls.markNotificationAsRead(id),
+      authToken: getIt.get<TokensModel>().accessToken,
+    );
+  }
 }

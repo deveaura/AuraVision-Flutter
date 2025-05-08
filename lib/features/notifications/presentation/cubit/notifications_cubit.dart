@@ -58,17 +58,18 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  Future<void> unsubscribeFromChannel(String channelName) async {
-    await _pusherService.unsubscribeFromChannel(channelName);
+  Future<bool> unsubscribeFromChannel(String channelName) async {
+    return await _pusherService.unsubscribeFromChannel(channelName);
   }
 
-  Future<void> subscribeToChannel(String channelName) async {
+  Future<bool> subscribeToChannel(String channelName) async {
     try {
       // subscribe to the private channel & bind your event callback
       await _pusherService.subscribeToChannel(
         channelName,
         onEvent: _onNotificationCreated,
       );
+      return true;
     } catch (e) {
       debugPrint(e.toString());
       emit(
@@ -77,6 +78,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           errorMessage: e.toString(),
         ),
       );
+      return false;
     }
   }
 
@@ -195,5 +197,20 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         loadMoreNotifications();
       }
     });
+  }
+
+  Future<void> markAsReadApi({required int notificationId}) async {
+    final result =
+        await _repository.markNotificationAsRead(id: notificationId).run();
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: NotificationsStatus.error,
+          errorMessage: failure.toString(),
+        ),
+      ),
+      (_) {},
+    );
   }
 }

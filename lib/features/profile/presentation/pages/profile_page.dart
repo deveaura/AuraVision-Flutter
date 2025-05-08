@@ -67,24 +67,34 @@ class _ProfilePageState extends State<ProfilePage> {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  65.verticalSpace,
+                  55.verticalSpace,
                   Padding(
                     padding: EdgeInsetsDirectional.only(start: 2.5.sp),
                     child: _buildInfoRow(
                       context,
                       icon: ScalableAsset.universityBuilding,
-                      title: "${AppStrings.concernedParty}:",
+                      title: "${AppStrings.workPlace}:",
+                      value: state.model!.campusArea.description,
+                    ),
+                  ),
+                  35.verticalSpace,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(start: 2.5.sp),
+                    child: _buildInfoRow(
+                      context,
+                      icon: ScalableAsset.universityBuilding,
+                      title: "${AppStrings.jobTitle}:",
                       value: state.model!.profile.jobTitle,
                     ),
                   ),
-                  55.verticalSpace,
+                  35.verticalSpace,
                   _buildInfoRow(
                     context,
                     icon: Icons.home,
                     title: "${AppStrings.homeAddress}:",
                     value: state.model!.profile.address,
                   ),
-                  55.verticalSpace,
+                  35.verticalSpace,
                   _buildInfoRow(
                     context,
                     icon: Icons.phone,

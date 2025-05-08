@@ -40,4 +40,18 @@ class NotificationsRepository {
       },
     );
   }
+
+  TaskEither<Failure, void> markNotificationAsRead({required int id}) {
+    return TaskEither.tryCatch(
+      () async {
+        await _datasource.markPersonalNotificationAsRead(id);
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
 }

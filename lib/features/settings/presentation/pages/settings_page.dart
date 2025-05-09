@@ -238,15 +238,19 @@ class _SettingsPageState extends State<SettingsPage> {
     return BlocListener<SettingsCubit, SettingsState>(
       listener: (context, state) async {
         if (state.status == SettingsStatus.success) {
-          await getIt.unregister<TokensModel>();
-          await getIt.unregister<ChannelsCredentialsModel>();
-          await getIt.get<FlutterSecureStorage>().deleteAll();
-
           final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
           final notifications = getIt<NotificationsService>();
           await notifications.messaging.unsubscribeFromTopic(
             "campusArea$campusAreaId",
           );
+
+          if (getIt.isRegistered<TokensModel>()) {
+            await getIt.unregister<TokensModel>();
+          }
+          if (getIt.isRegistered<ChannelsCredentialsModel>()) {
+            await getIt.unregister<ChannelsCredentialsModel>();
+          }
+          await getIt.get<FlutterSecureStorage>().deleteAll();
           if (context.mounted) context.goNamed(AppRoutes.splashScreen);
         } else if (state.status == SettingsStatus.error) {
           AppToast.show(
@@ -260,7 +264,7 @@ class _SettingsPageState extends State<SettingsPage> {
         onTap: () {
           ConfirmationDialog.show(
             context,
-            title: AppStrings.doYouWantLogout,
+            title: AppStrings.doYouWantLogout.tr(),
             onConfirmPressed: () async {
               await cubit.logoutApi(context);
             },

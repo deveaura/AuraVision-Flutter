@@ -31,13 +31,18 @@ class _CarouselItem extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(5.sp),
             child: SizedBox(
-              width: 20.sp,
-              height: 20.sp,
+              width: 22.sp,
+              height: 22.sp,
               child: IconButton(
                 onPressed: onRetakePressed,
                 style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(
+                    Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer.withValues(alpha: 0.6),
+                  ),
                   visualDensity: VisualDensity.compact,
-                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  padding: WidgetStatePropertyAll(EdgeInsets.all(1.sp)),
                 ),
                 icon: Icon(
                   Icons.refresh_rounded,
@@ -50,13 +55,18 @@ class _CarouselItem extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(5.sp),
             child: SizedBox(
-              width: 20.sp,
-              height: 20.sp,
+              width: 22.sp,
+              height: 22.sp,
               child: IconButton(
                 onPressed: onDeletePressed,
                 style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(
+                    Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                  ),
                   visualDensity: VisualDensity.compact,
-                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  padding: WidgetStatePropertyAll(EdgeInsets.all(1.sp)),
                 ),
                 icon: Icon(
                   Icons.close,

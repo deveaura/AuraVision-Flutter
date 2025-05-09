@@ -23,12 +23,13 @@ class SplashCubit extends Cubit<SplashState> {
 
   Future<void> checkConnectivity() async {
     final connection = InternetConnection.createInstance(
-      checkInterval: const Duration(seconds: 2),
+      checkInterval: const Duration(seconds: 3),
       customCheckOptions: [InternetCheckOption(uri: Uri.https('google.com'))],
       useDefaultOptions: false,
     );
 
     // Check if device has internes access
+    await Future.delayed(const Duration(seconds: 2));
     final hasAccess = await connection.hasInternetAccess;
     if (!hasAccess) {
       emit(NoInternetAccess());
@@ -151,7 +152,7 @@ class SplashCubit extends Cubit<SplashState> {
     );
   }
 
-  /// Register TokensModel and UserModel singletons for quick access to its data
+  /// Register TokensModel and ChannelsCredentialsModel singletons for quick access to its data
   /// and store values on `flutter_secure_storage`.
   Future<void> _registerSingletons(TokensModel tokensModel) async {
     // Store newly fetch tokens data and register a singleton from them

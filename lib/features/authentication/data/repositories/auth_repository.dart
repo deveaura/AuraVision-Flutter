@@ -33,6 +33,7 @@ class AuthRepository {
         await _datasource.sendFcmToken(fcmToken);
       },
       (error, stackTrace) {
+        debugPrint("Error: $error \n StackTrace: $stackTrace");
         if (error is! DioException) {
           debugPrint("Error: $error \n StackTrace: $stackTrace");
         }

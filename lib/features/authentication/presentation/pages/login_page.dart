@@ -16,8 +16,20 @@ import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../authentication.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  late final LoginCubit cubit;
+  @override
+  void initState() {
+    super.initState();
+    cubit = BlocProvider.of<LoginCubit>(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +70,6 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _buildRememberMeButton(BuildContext context) {
-    final cubit = BlocProvider.of<LoginCubit>(context);
     return TextButton(
       onPressed: () => cubit.toggleRememberMe(),
       style: ButtonStyle(
@@ -95,7 +106,7 @@ class LoginPage extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: FormBuilder(
-        key: context.read<LoginCubit>().formKey,
+        key: cubit.formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -109,7 +120,6 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _usernameField(BuildContext context) {
-    final cubit = BlocProvider.of<LoginCubit>(context);
     return CustomTextFormField(
       label: AppStrings.username,
       prefixIcon: ScalableAsset.person,
@@ -125,7 +135,6 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _passwordField(BuildContext context) {
-    final cubit = BlocProvider.of<LoginCubit>(context);
     return CustomTextFormField(
       label: AppStrings.password,
       prefixIcon: ScalableAsset.lock,
@@ -134,7 +143,7 @@ class LoginPage extends StatelessWidget {
         errorText: AppStrings.errorEmpty.tr(),
       ),
       obscureText: true,
-      onSubmitted: (_) => _loginPressed(context),
+      onSubmitted: (_) async => await _loginPressed(),
     );
   }
 
@@ -149,7 +158,7 @@ class LoginPage extends StatelessWidget {
 
       builder: (context, state) {
         return CustomMaterialButton(
-          onPressed: () async => await _loginPressed(context),
+          onPressed: () async => await _loginPressed(),
           height: 52,
           padding: EdgeInsets.symmetric(horizontal: 70.sp),
           borderRadius: 20.r,
@@ -169,7 +178,8 @@ class LoginPage extends StatelessWidget {
           ]),
       listener: (context, state) async {
         if (state.status == LoginStatus.loginSuccess) {
-          await context.read<LoginCubit>().sendFcmTokenApi(context);
+          await Future.delayed(const Duration(milliseconds: 300));
+          await cubit.sendFcmTokenApi();
         } else if (state.status == LoginStatus.fcmTokenSent) {
           context.goNamed(AppRoutes.home);
         } else if (state.status == LoginStatus.error) {
@@ -184,10 +194,8 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  Future<void> _loginPressed(BuildContext context) async {
-    final cubit = BlocProvider.of<LoginCubit>(context);
-
+  Future<void> _loginPressed() async {
     var isSuccess = cubit.validateInput();
-    if (isSuccess) await cubit.loginApi(context);
+    if (isSuccess) await cubit.loginApi();
   }
 }

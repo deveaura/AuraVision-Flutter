@@ -92,7 +92,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       final updatedList = state.model!.notifications..insert(0, notification);
       emit(
         state.copyWith(
-          status: NotificationsStatus.loaded,
+          status: NotificationsStatus.pusherNotification,
           model: state.model!.copyWith(notifications: updatedList),
         ),
       );
@@ -201,16 +201,28 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     });
   }
 
-  Future<void> markAsReadApi(
-    BuildContext context, {
-    required int notificationId,
-  }) async {
+  Future<void> markAsReadApi(BuildContext context, {required int index}) async {
+    final updatedNotification = state.model!.notifications[index].copyWith(
+      isRead: true,
+    );
+    state.model!.notifications[index] = updatedNotification;
+    emit(
+      state.copyWith(
+        status: NotificationsStatus.loaded,
+        model: state.model!.copyWith(
+          notifications: List.from(state.model!.notifications),
+        ),
+      ),
+    );
+
     final result =
-        await _repository.markNotificationAsRead(id: notificationId).run();
+        await _repository
+            .markNotificationAsRead(id: state.model!.notifications[index].id)
+            .run();
 
     result.fold(
       (failure) async => await failure.resolveUnauthorizedFailure(context),
-      (_) {},
+      (notification) {},
     );
   }
 }

@@ -1,28 +1,21 @@
 part of '../pages/notifications_page.dart';
 
 class _ListItem extends StatefulWidget {
-  final NotificationModel notification;
   final NotificationsViewMode viewMode;
+  final int index;
 
-  const _ListItem({required this.notification, required this.viewMode});
+  const _ListItem({super.key, required this.index, required this.viewMode});
 
   @override
   State<_ListItem> createState() => _ListItemState();
 }
 
 class _ListItemState extends State<_ListItem> {
-  late NotificationModel notification;
-
-  @override
-  void initState() {
-    super.initState();
-    notification = widget.notification;
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<NotificationsCubit, NotificationsState>(
       builder: (context, state) {
+        final notification = state.model!.notifications[widget.index];
         return AnimatedSize(
           duration: const Duration(milliseconds: 200),
           child: ListTile(
@@ -33,11 +26,7 @@ class _ListItemState extends State<_ListItem> {
                     : () {
                       context.read<NotificationsCubit>().markAsReadApi(
                         context,
-                        notificationId: notification.id,
-                      );
-                      setState(
-                        () =>
-                            notification = notification.copyWith(isRead: true),
+                        index: widget.index,
                       );
                     },
             minLeadingWidth: 0,
@@ -59,7 +48,7 @@ class _ListItemState extends State<_ListItem> {
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      widget.notification.title,
+                      notification.title,
                       style: AppStyles.f23w700.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -68,7 +57,7 @@ class _ListItemState extends State<_ListItem> {
                 ),
                 15.horizontalSpace,
                 Text(
-                  widget.notification.humanizedTime,
+                  notification.humanizedTime,
                   textDirection: ui.TextDirection.ltr,
                   style: AppStyles.f16w700.copyWith(
                     color: Theme.of(context).colorScheme.primary,
@@ -81,7 +70,7 @@ class _ListItemState extends State<_ListItem> {
                         widget.viewMode == NotificationsViewMode.campus)
                     ? null
                     : TextScroll(
-                      widget.notification.message,
+                      notification.message,
                       style: AppStyles.f18w400.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),

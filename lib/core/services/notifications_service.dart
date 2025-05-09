@@ -170,7 +170,7 @@ class NotificationsService {
     } else {
       instance.fcmToken = token;
       // if (kDebugMode)
-      debugPrint("FCM Token: $token");
+      if (kDebugMode) debugPrint("FCM Token: $token");
     }
 
     return instance;

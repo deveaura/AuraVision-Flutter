@@ -32,9 +32,7 @@ class HomeCubit extends Cubit<HomeState> {
       final notifications = getIt<NotificationsService>();
       final pusherService = getIt<PusherService>();
 
-      await notifications.messaging.subscribeToTopic(
-        "campusArea.$campusAreaId",
-      );
+      await notifications.messaging.subscribeToTopic("campusArea$campusAreaId");
 
       await pusherService.pusher.connect();
 

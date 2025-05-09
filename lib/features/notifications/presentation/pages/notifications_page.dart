@@ -15,7 +15,6 @@ import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../violations/presentation/cubit/violations_cubit.dart';
-import '../../data/models/notifications_model.dart';
 import '../cubit/notifications_cubit.dart';
 
 part '../widgets/list_item.dart';
@@ -202,38 +201,47 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget _buildPageContent(BuildContext context, NotificationsState state) {
     return FadeShaderMask(
       tileMode: TileMode.mirror,
-      child: CustomScrollView(
-        controller: context.select(
-          (NotificationsCubit cubit) => cubit.scrollController,
-        ),
-        slivers: [
-          SliverToBoxAdapter(child: 30.verticalSpace),
-          SliverList.separated(
-            addAutomaticKeepAlives: false,
-            itemCount: state.model!.notifications.length,
-            itemBuilder: (context, index) {
-              return _ListItem(
-                notification: state.model!.notifications[index],
-                viewMode: state.viewMode,
-              );
-            },
-            separatorBuilder:
-                (context, index) => Divider(
-                  thickness: 1.sp,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outline.withValues(alpha: 0.5),
-                ),
-          ),
-          if (state.status == NotificationsStatus.loadingMore)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 20.h),
-                child: LoadingDialog(size: 30.r),
-              ),
+      child: BlocBuilder<NotificationsCubit, NotificationsState>(
+        buildWhen:
+            (_, current) =>
+                current.status == NotificationsStatus.pusherNotification,
+        builder: (context, state) {
+          return CustomScrollView(
+            controller: context.select(
+              (NotificationsCubit cubit) => cubit.scrollController,
             ),
-          SliverToBoxAdapter(child: 30.verticalSpace),
-        ],
+            slivers: [
+              SliverToBoxAdapter(child: 30.verticalSpace),
+              SliverList.separated(
+                addAutomaticKeepAlives: false,
+                itemCount: state.model!.notifications.length,
+                itemBuilder: (context, index) {
+                  final notification = state.model!.notifications[index];
+                  return _ListItem(
+                    key: ValueKey(notification.id),
+                    index: index,
+                    viewMode: state.viewMode,
+                  );
+                },
+                separatorBuilder:
+                    (context, index) => Divider(
+                      thickness: 1.sp,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outline.withValues(alpha: 0.5),
+                    ),
+              ),
+              if (state.status == NotificationsStatus.loadingMore)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20.h),
+                    child: LoadingDialog(size: 30.r),
+                  ),
+                ),
+              SliverToBoxAdapter(child: 30.verticalSpace),
+            ],
+          );
+        },
       ),
     );
   }

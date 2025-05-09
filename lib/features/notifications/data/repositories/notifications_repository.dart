@@ -41,10 +41,12 @@ class NotificationsRepository {
     );
   }
 
-  TaskEither<Failure, void> markNotificationAsRead({required int id}) {
+  TaskEither<Failure, NotificationModel> markNotificationAsRead({
+    required int id,
+  }) {
     return TaskEither.tryCatch(
       () async {
-        await _datasource.markPersonalNotificationAsRead(id);
+        return await _datasource.markPersonalNotificationAsRead(id);
       },
       (error, stackTrace) {
         if (error is! DioException) {

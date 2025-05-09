@@ -8,6 +8,7 @@ import '../../shared/data/models/channels_credentials_model.dart';
 import '../../shared/data/models/tokens_model.dart';
 import '../constants/app_routes.dart';
 import '../constants/app_strings.dart';
+import '../services/notifications_service.dart';
 import 'globals.dart';
 
 sealed class Failure {
@@ -65,9 +66,19 @@ sealed class Failure {
 
   Future<void> resolveUnauthorizedFailure(BuildContext context) async {
     if (this is UnauthorizedError) {
-      await getIt.unregister<TokensModel>();
-      await getIt.unregister<ChannelsCredentialsModel>();
+      if (!getIt.isRegistered<TokensModel>()) {
+        await getIt.unregister<TokensModel>();
+      }
+      if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
+        await getIt.unregister<ChannelsCredentialsModel>();
+      }
       await getIt.get<FlutterSecureStorage>().deleteAll();
+
+      final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
+      final notifications = getIt<NotificationsService>();
+      await notifications.messaging.unsubscribeFromTopic(
+        "campusArea$campusAreaId",
+      );
       if (context.mounted) context.goNamed(AppRoutes.splashScreen);
     }
   }

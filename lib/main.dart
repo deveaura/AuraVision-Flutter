@@ -39,7 +39,7 @@ void main() async {
 
 Future<void> initSingletons() async {
   if (!getIt.isRegistered<FlutterSecureStorage>()) {
-    getIt.registerSingleton<FlutterSecureStorage>(
+    getIt.registerSingleton(
       FlutterSecureStorage(
         aOptions: const AndroidOptions(encryptedSharedPreferences: true),
       ),
@@ -86,8 +86,8 @@ Dio _newDioInstance() {
       PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
-        responseBody: false,
-        enabled: false,
+        // responseBody: false,
+        enabled: true,
         filter: (options, args) {
           // don't print requests with uris containing '/posts'
           // if (options.path.contains('/posts')) {

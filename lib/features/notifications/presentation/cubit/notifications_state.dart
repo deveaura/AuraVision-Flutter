@@ -5,6 +5,7 @@ enum NotificationsStatus {
   viewModeChanged,
   loading,
   loaded,
+  pusherNotification,
   error,
   loadingMore,
 }

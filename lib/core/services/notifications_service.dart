@@ -15,22 +15,22 @@ final _localNotifications = FlutterLocalNotificationsPlugin();
 bool _isFlutterLocalNotificationsInitialized = false;
 
 // Channel for Default Sound
-const String defaultSoundChannelId = 'aurora_vision_default_sound_channel';
+const String defaultSoundChannelId = 'aura_vision_default_sound_channel';
 const AndroidNotificationChannel defaultSoundChannel =
     AndroidNotificationChannel(
       defaultSoundChannelId,
-      'Aurora Vision Notifications (Standard)',
+      'AuraVision Notifications (Standard)',
       description: 'General notifications with the standard system sound.',
       sound: null,
       importance: Importance.high,
     );
 
 // Channel for Special Sound
-const String specialSoundChannelId = 'aurora_vision_special_sound_channel';
+const String specialSoundChannelId = 'aura_vision_special_sound_channel';
 const AndroidNotificationChannel specialSoundChannel =
     AndroidNotificationChannel(
       specialSoundChannelId,
-      'Aurora Vision Notifications (Special Alert)',
+      'AuraVision Notifications (Special Alert)',
       description: 'Important alerts with a special sound.',
       sound: RawResourceAndroidNotificationSound('special_voice'),
       importance: Importance.high,
@@ -169,7 +169,8 @@ class NotificationsService {
       debugPrint("ERROR: FCM Token is null");
     } else {
       instance.fcmToken = token;
-      if (kDebugMode) debugPrint("FCM Token: $token");
+      // if (kDebugMode)
+      debugPrint("FCM Token: $token");
     }
 
     return instance;

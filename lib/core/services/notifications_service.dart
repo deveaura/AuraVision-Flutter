@@ -46,7 +46,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await _setupLocalNotifications();
   }
 
-  await _showNotification(message);
+  final pref = await SharedPreferencesWithCache.create(
+    cacheOptions: SharedPreferencesWithCacheOptions(
+      allowList: AppPreferences.allowedList.toSet(),
+    ),
+  );
+
+  await _showNotification(message, pref);
 }
 
 Future<void> _setupLocalNotifications([

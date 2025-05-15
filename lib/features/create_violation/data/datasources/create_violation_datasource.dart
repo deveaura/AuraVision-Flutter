@@ -14,7 +14,7 @@ class CreateViolationDatasource {
     String? notes,
   ]) async {
     await ApiService.post(
-      url: ApiUrls.violations,
+      url: ApiUrls.createViolation,
       authToken: getIt.get<TokensModel>().accessToken,
       data: {
         'violation_type_id': violationTypeId,

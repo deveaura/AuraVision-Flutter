@@ -61,10 +61,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                     20.verticalSpace,
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.sp),
-                      child: _buildThemeRadioButtons(),
-                    ),
+                    _buildThemeRadioButtons(),
                     40.verticalSpace,
                     Divider(
                       color: Theme.of(

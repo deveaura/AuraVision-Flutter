@@ -7,7 +7,7 @@ import '../models/detected_violations_model.dart';
 class ViolationsDatasource {
   Future<DetectedViolationsModel> getDetectedViolations() async {
     final result = await ApiService.get(
-      url: ApiUrls.violations,
+      url: ApiUrls.detectedViolations,
       authToken: getIt.get<TokensModel>().accessToken,
     );
     return DetectedViolationsModel.fromMap(result.data);

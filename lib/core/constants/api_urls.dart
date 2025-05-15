@@ -17,8 +17,7 @@ class ApiUrls {
   static const authorizePusher = "/broadcasting/auth";
   static const camerasByCampus = "/api/cameras/by-campus-area";
   static const userProfile = "/api/users/profiles";
-  static const processedViolationsHistory =
-      "/api/violations/processed-violations/history";
+  static const processedViolationsHistory = "/api/violations/processed-history";
 
   // Notifications page
   static const personalNotifications = "/api/notifications/my-notifications";
@@ -27,6 +26,8 @@ class ApiUrls {
   static String markNotificationAsRead(int id) =>
       "/api/notifications/$id/mark-as-read";
 
-  // Shared urls
-  static const violations = "/api/violations";
+  // Violations
+  static const createViolation = "/api/violations";
+  static const detectedViolations = "/api/violations/detected";
+  static String patchViolation(int id) => "/api/violations/$id/violation";
 }

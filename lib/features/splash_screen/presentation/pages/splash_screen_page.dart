@@ -57,6 +57,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
           context.goNamed(AppRoutes.login);
         } else if (state is TokenRefreshRequired) {
           cubit.refreshTokensApi(
+            context,
             currentRefreshToken: state.currentRefreshToken,
           );
         } else if (state is TokenRefreshFailed) {

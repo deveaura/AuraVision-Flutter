@@ -2,11 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../shared/data/models/channels_credentials_model.dart';
 import '../../shared/data/models/tokens_model.dart';
-import '../constants/app_routes.dart';
 import '../constants/app_strings.dart';
 import '../services/notifications_service.dart';
 import 'globals.dart';
@@ -20,6 +18,7 @@ sealed class Failure {
     NetworkError() => AppStrings.networkError.tr(),
     DataParsingException() => AppStrings.dataParsingError.tr(),
     UnauthorizedError() => AppStrings.unauthorizedError.tr(),
+    ForbiddenError() => AppStrings.forbiddenError.tr(),
     ServerError() => AppStrings.serverError.tr(),
     UnprocessableContent(message: final message) => message,
     NotFoundError(message: final message) => message,
@@ -40,6 +39,11 @@ sealed class Failure {
           response: Response(statusCode: 401),
         ):
           return const UnauthorizedError();
+        case DioException(
+          type: DioExceptionType.badResponse,
+          response: Response(statusCode: 403),
+        ):
+          return const ForbiddenError();
         case DioException(
           type: DioExceptionType.badResponse,
           response: Response(statusCode: 404),
@@ -76,10 +80,12 @@ sealed class Failure {
 
       final campusAreaId = getIt<ChannelsCredentialsModel>().campusAreaId;
       final notifications = getIt<NotificationsService>();
+      // Unsubscribe from campus area broadcast notifications
       await notifications.messaging.unsubscribeFromTopic(
         "campusArea$campusAreaId",
       );
-      if (context.mounted) context.goNamed(AppRoutes.splashScreen);
+      // Unsubscribe from personal notifications
+      await notifications.messaging.deleteToken();
     }
   }
 }
@@ -90,6 +96,10 @@ class NetworkError extends Failure {
 
 class UnauthorizedError extends Failure {
   const UnauthorizedError();
+}
+
+class ForbiddenError extends Failure {
+  const ForbiddenError();
 }
 
 class UnprocessableContent extends Failure {

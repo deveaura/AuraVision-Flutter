@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/notifications_service.dart';
+import '../../../../core/utilities/failure.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/cubit/base/base_cubit_state.dart';
 import '../../../../shared/data/models/tokens_model.dart';
@@ -56,12 +58,15 @@ class LoginCubit extends Cubit<LoginState> {
             .run();
     result.fold(
       (failure) async {
-        emit(
-          state.copyWith(
-            status: LoginStatus.error,
-            message: failure.toString(),
-          ),
-        );
+        final String errorMessage;
+        if (failure is UnauthorizedError) {
+          errorMessage = AppStrings.invalidCredentials.tr();
+        } else if (failure is ForbiddenError) {
+          errorMessage = AppStrings.accountIsDisabled.tr();
+        } else {
+          errorMessage = failure.toString();
+        }
+        emit(state.copyWith(status: LoginStatus.error, message: errorMessage));
       },
       (model) async {
         await _registerSingletons(

@@ -14,7 +14,7 @@ final class LoginState extends BaseCubitState {
   final LoginStatus status;
   final bool rememberMe;
   final String? message;
-  const LoginState(this.status, {this.rememberMe = false, this.message});
+  const LoginState(this.status, {this.rememberMe = true, this.message});
 
   LoginState copyWith({
     LoginStatus? status,

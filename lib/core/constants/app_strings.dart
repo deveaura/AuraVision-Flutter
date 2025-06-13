@@ -7,6 +7,8 @@ class AppStrings {
   static const username = "username";
   static const password = "password";
   static const rememberMe = "rememberMe";
+  static const invalidCredentials = "invalidCredentials";
+  static const accountIsDisabled = "accountIsDisabled";
 
   // Home related strings
   static const auraVision = "auraVision";
@@ -129,6 +131,7 @@ class AppStrings {
   static const dataParsingError = "dataParsingError";
   static const unexpectedError = "unexpectedError";
   static const unauthorizedError = "unauthorizedError";
+  static const forbiddenError = "forbiddenError";
   static const somethingWentWrong = "somethingWentWrong";
   static const nothingToShow = "nothingToShow";
   static const errorEmpty = "errorEmpty";

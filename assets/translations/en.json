@@ -97,9 +97,12 @@
     "dataParsingError": "Data parsing error",
     "unexpectedError": "Unexpected error occurred",
     "unauthorizedError": "You do not have permission to perform this action",
+    "forbiddenError": "You are not allowed to perform this action",
     "somethingWentWrong": "Something went wrong",
     "nothingToShow": "Nothing to show",
     "errorEmpty": "This field cannot be empty",
     "securityRequired": "Security required",
-    "deviceLockRequired": "Please set up a device passcode, pattern, or biometric to continue."
+    "deviceLockRequired": "Please set up a device passcode, pattern, or biometric to continue.",
+    "invalidCredentials": "Username or password is incorrect.",
+    "accountIsDisabled": "Your account is disabled. Contact security manager."
 }

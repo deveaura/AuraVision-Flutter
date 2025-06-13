@@ -72,8 +72,8 @@ class SplashCubit extends Cubit<SplashState> {
     );
 
     // Check if access token didn't expire
-    final isAccessExpired = _checkIsAccessTokenExpired(
-      tokensModel,
+    final isAccessExpired = _checkIsTokenExpired(
+      tokensModel.accessTokenExpiresAt,
       serverTimestamp,
     );
 
@@ -94,8 +94,8 @@ class SplashCubit extends Cubit<SplashState> {
     }
 
     // Check if refresh token didn't expire
-    final isRefreshExpired = _checkIsRefreshTokenExpired(
-      tokensModel,
+    final isRefreshExpired = _checkIsTokenExpired(
+      tokensModel.refreshTokenExpiresAt!,
       serverTimestamp,
     );
 
@@ -108,13 +108,10 @@ class SplashCubit extends Cubit<SplashState> {
     }
   }
 
-  bool _checkIsAccessTokenExpired(
-    TokensModel tokensModel,
-    DateTime serverTimestamp,
-  ) {
+  bool _checkIsTokenExpired(DateTime expiryDate, DateTime serverTimestamp) {
     bool isExpired = true;
     try {
-      isExpired = tokensModel.accessTokenExpiresAt.isBefore(serverTimestamp);
+      isExpired = expiryDate.isBefore(serverTimestamp);
     } on FormatException catch (e) {
       debugPrint('checkAuthorizationStatus: $e');
       emit(FormatError(e.toString()));
@@ -122,28 +119,18 @@ class SplashCubit extends Cubit<SplashState> {
     return isExpired;
   }
 
-  bool _checkIsRefreshTokenExpired(
-    TokensModel tokensModel,
-    DateTime serverTimestamp,
-  ) {
-    bool isExpired = true;
-    try {
-      isExpired = tokensModel.refreshTokenExpiresAt!.isBefore(serverTimestamp);
-    } on FormatException catch (e) {
-      debugPrint('checkAuthorizationStatus: $e');
-      emit(FormatError(e.toString()));
-    }
-    return isExpired;
-  }
-
-  Future<void> refreshTokensApi({required String currentRefreshToken}) async {
+  Future<void> refreshTokensApi(
+    BuildContext context, {
+    required String currentRefreshToken,
+  }) async {
     final result =
         await _repository
             .refreshTokens(currentRefreshToken: currentRefreshToken)
             .run();
     result.fold(
-      (failure) {
+      (failure) async {
         emit(TokenRefreshFailed(failure.toString()));
+        await failure.resolveUnauthorizedFailure(context);
       },
       (model) async {
         await _registerSingletons(model.data);

@@ -97,9 +97,12 @@
     "dataParsingError": "حصل خطأ في معالجة البيانات",
     "unexpectedError": "حصل خطأ غير متوقع",
     "unauthorizedError": "لا تتملك صلاحية للقيام بهذا الأمر",
+    "forbiddenError": "ليس مصرح لك القيام بهذا الأمر",
     "somethingWentWrong": "حدث خطأ ما",
     "nothingToShow": "لا يوجد شيء للعرض",
     "errorEmpty": "لا يمكن ترك هذا الحقل فارغ",
     "securityRequired": "مشكلة في الأمان",
-    "deviceLockRequired": "يرجى إعداد رمز مرور أو نمط أو بصمة حيوية للجهاز في الإعدادات للمتابعة."
+    "deviceLockRequired": "يرجى إعداد رمز مرور أو نمط أو بصمة حيوية للجهاز في الإعدادات للمتابعة.",
+    "invalidCredentials": "اسم المستخدم أو كلمة السر غير صحيحة.",
+    "accountIsDisabled": "حسابك معطل. قم بمراجعة مسؤول الأمن."
 }

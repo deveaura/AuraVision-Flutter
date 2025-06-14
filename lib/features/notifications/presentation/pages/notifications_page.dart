@@ -14,6 +14,7 @@ import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
+import '../../../token_management/token_management.dart';
 import '../../../violations/presentation/cubit/violations_cubit.dart';
 import '../cubit/notifications_cubit.dart';
 
@@ -61,43 +62,61 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            CustomAppBar(title: AppStrings.notifications),
-            10.verticalSpace,
-            _buildNotificationsFilterRow(context),
-            Expanded(
-              child: BlocBuilder<NotificationsCubit, NotificationsState>(
-                buildWhen:
-                    (_, current) => current.isAnyOf([
-                      (state) => state.status == NotificationsStatus.loading,
-                      (state) => state.status == NotificationsStatus.loaded,
-                      (state) => state.status == NotificationsStatus.error,
-                      (state) =>
-                          state.status == NotificationsStatus.loadingMore,
-                    ]),
-                builder: (context, state) {
-                  if (state.status == NotificationsStatus.loading) {
-                    return LoadingDialog();
-                  } else if (state.status == NotificationsStatus.error) {
-                    return Center(
-                      child:
-                          Text(
-                            AppStrings.somethingWentWrong,
-                            style: AppStyles.f20w400.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ).tr(),
-                    );
-                  } else {
-                    return _buildPageContent(context, state);
-                  }
-                },
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, tokenState) {
+        if (tokenState is Authenticated &&
+            cubit.state.status == NotificationsStatus.error) {
+          cubit.getNotificationsApi(context);
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              CustomAppBar(title: AppStrings.notifications),
+              10.verticalSpace,
+              _buildNotificationsFilterRow(context),
+              Expanded(
+                child: BlocBuilder<NotificationsCubit, NotificationsState>(
+                  buildWhen:
+                      (_, current) => current.isAnyOf([
+                        (state) => state.status == NotificationsStatus.loading,
+                        (state) => state.status == NotificationsStatus.loaded,
+                        (state) => state.status == NotificationsStatus.error,
+                        (state) =>
+                            state.status == NotificationsStatus.loadingMore,
+                      ]),
+                  builder: (context, state) {
+                    if (state.status == NotificationsStatus.loading) {
+                      return LoadingDialog();
+                    } else if (state.status == NotificationsStatus.error) {
+                      return Center(
+                        child:
+                            Text(
+                              AppStrings.somethingWentWrong,
+                              style: AppStyles.f20w400.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ).tr(),
+                      );
+                    } else if (state.model!.notifications.isEmpty) {
+                      return Center(
+                        child:
+                            Text(
+                              AppStrings.nothingToShow,
+                              style: AppStyles.f20w400.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ).tr(),
+                      );
+                    } else {
+                      return _buildPageContent(context, state);
+                    }
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

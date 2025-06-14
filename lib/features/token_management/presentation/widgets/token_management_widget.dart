@@ -8,40 +8,62 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/widgets/error_dialog.dart';
-import '../cubit/splash_cubit.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../cubit/token_management_cubit.dart';
 
-class SplashScreenPage extends StatefulWidget {
-  const SplashScreenPage({super.key});
+class TokenManagementWidget extends StatefulWidget {
+  // Static flag to track if dialog is currently showing
+  static bool _isShowing = false;
+
+  static Future<void> show(
+    BuildContext context, {
+    Widget? child,
+    bool userRootNavigator = false,
+  }) async {
+    // Check if dialog is already showing
+    if (_isShowing) return;
+
+    _isShowing = true;
+
+    try {
+      await showDialog(
+        context: context,
+        useRootNavigator: userRootNavigator,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return TokenManagementWidget(child: child ?? LoadingDialog());
+        },
+      );
+    } finally {
+      // Reset flag when dialog is dismissed
+      _isShowing = false;
+    }
+  }
+
+  // Static method to check if dialog is currently visible
+  static bool get isShowing => _isShowing;
+
+  final Widget? child;
+  const TokenManagementWidget({super.key, this.child});
 
   @override
-  State<SplashScreenPage> createState() => _SplashScreenPageState();
+  State<TokenManagementWidget> createState() => _TokenManagementWidgetState();
 }
 
-class _SplashScreenPageState extends State<SplashScreenPage> {
+class _TokenManagementWidgetState extends State<TokenManagementWidget> {
+  late final TokenManagementCubit cubit;
   @override
   void initState() {
     super.initState();
-    context.read<SplashCubit>().checkConnectivity();
+    cubit = context.read<TokenManagementCubit>();
+    cubit.initialize();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<SplashCubit>();
-    return BlocListener<SplashCubit, SplashState>(
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
       listener: (context, state) {
-        if (state is NoInternetAccess) {
-          ErrorDialog.show(
-            context,
-            description: AppStrings.networkError,
-            actionButtonText: AppStrings.retry,
-            onActionButtonPressed: () {
-              cubit.checkConnectivity();
-              context.pop();
-            },
-          );
-        } else if (state is InternetConnected) {
-          cubit.checkServerConnection();
-        } else if (state is NoServerConnection) {
+        if (state is NoServerConnection) {
           ErrorDialog.show(
             context,
             description: AppStrings.serverConnectionError,
@@ -57,7 +79,6 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
           context.goNamed(AppRoutes.login);
         } else if (state is TokenRefreshRequired) {
           cubit.refreshTokensApi(
-            context,
             currentRefreshToken: state.currentRefreshToken,
           );
         } else if (state is TokenRefreshFailed) {
@@ -80,7 +101,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
               closeApp();
             },
           );
-        } else if (state is AuthorizationGranted) {
+        } else if (state is Authenticated) {
           cubit.checkIfDeviceLockIsConfigured();
         } else if (state is DeviceLockNeeded) {
           ErrorDialog.show(
@@ -93,21 +114,27 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             },
           );
         } else if (state is DeviceLockFound) {
-          context.goNamed(AppRoutes.home);
+          if (widget.child == null) {
+            context.goNamed(AppRoutes.home);
+          } else {
+            context.pop();
+          }
         }
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: Container(
-          alignment: Alignment.center,
-          child: Image.asset(
-            (Theme.of(context).brightness == Brightness.light)
-                ? RasterAsset.appLogoLight
-                : RasterAsset.appLogoDark,
-            width: 221.w,
+      child:
+          widget.child ??
+          Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: Container(
+              alignment: Alignment.center,
+              child: Image.asset(
+                (Theme.of(context).brightness == Brightness.light)
+                    ? RasterAsset.appLogoLight
+                    : RasterAsset.appLogoDark,
+                width: 221.w,
+              ),
+            ),
           ),
-        ),
-      ),
     );
   }
 }

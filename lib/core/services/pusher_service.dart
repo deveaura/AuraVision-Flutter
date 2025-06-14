@@ -116,6 +116,7 @@ class PusherService {
             .run();
     return result.fold(
       (failure) async {
+        // TODO: requires more robust error handling with `failure.resolve(context)`
         throw Exception("Pusher Service (onAuthorizer): ${failure.toString()}");
       },
       (data) {

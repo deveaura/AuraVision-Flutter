@@ -21,13 +21,13 @@ class SettingsCubit extends Cubit<SettingsState> {
     final result = await _repository.logout().run();
     result.fold(
       (failure) async {
+        final errorMessage = failure.resolve(context);
         emit(
           SettingsState(
             status: SettingsStatus.error,
-            errorMessage: failure.toString(),
+            errorMessage: errorMessage,
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (_) {
         emit(state.copyWith(status: SettingsStatus.success));

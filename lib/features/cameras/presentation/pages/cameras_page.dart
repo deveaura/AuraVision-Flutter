@@ -14,6 +14,7 @@ import '../../../../core/theme/app_styles.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../token_management/token_management.dart';
 import '../cubit/cameras_cubit.dart';
 import '../widgets/camera_list_item.dart';
 
@@ -60,44 +61,53 @@ class _CamerasPageState extends State<CamerasPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _SearchFilter(),
-        Expanded(
-          child: BlocBuilder<CamerasCubit, CamerasState>(
-            buildWhen: (previous, current) => previous.status != current.status,
-            builder: (context, state) {
-              if (state.status == CamerasStatus.loading) {
-                return LoadingDialog();
-              } else if (state.status == CamerasStatus.error) {
-                return Center(
-                  child:
-                      Text(
-                        AppStrings.somethingWentWrong,
-                        style: AppStyles.f20w400.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ).tr(),
-                );
-              } else {
-                if (state.model!.cameras.isNotEmpty) {
-                  return _buildPageContent(state);
-                } else {
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, tokenState) {
+        if (tokenState is Authenticated &&
+            cubit.state.status == CamerasStatus.error) {
+          cubit.initialize(context);
+        }
+      },
+      child: Column(
+        children: [
+          _SearchFilter(),
+          Expanded(
+            child: BlocBuilder<CamerasCubit, CamerasState>(
+              buildWhen:
+                  (previous, current) => previous.status != current.status,
+              builder: (context, state) {
+                if (state.status == CamerasStatus.loading) {
+                  return LoadingDialog();
+                } else if (state.status == CamerasStatus.error) {
                   return Center(
                     child:
                         Text(
-                          AppStrings.nothingToShow,
+                          AppStrings.somethingWentWrong,
                           style: AppStyles.f20w400.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ).tr(),
                   );
+                } else {
+                  if (state.model!.cameras.isNotEmpty) {
+                    return _buildPageContent(state);
+                  } else {
+                    return Center(
+                      child:
+                          Text(
+                            AppStrings.nothingToShow,
+                            style: AppStyles.f20w400.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ).tr(),
+                    );
+                  }
                 }
-              }
-            },
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

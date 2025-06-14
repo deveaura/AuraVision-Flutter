@@ -11,7 +11,7 @@ import '../../../../core/utilities/failure.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/cubit/base/base_cubit_state.dart';
 import '../../../../shared/data/models/tokens_model.dart';
-import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/user_credentials_model.dart';
 import '../../data/repositories/auth_repository.dart';
 
 part 'login_state.dart';
@@ -23,15 +23,6 @@ class LoginCubit extends Cubit<LoginState> {
   final _storage = getIt.get<FlutterSecureStorage>();
 
   final formKey = GlobalKey<FormBuilderState>();
-  final usernameFocus = FocusNode();
-  final passwordFocus = FocusNode();
-
-  @override
-  Future<void> close() {
-    usernameFocus.dispose();
-    passwordFocus.dispose();
-    return super.close();
-  }
 
   bool validateInput() {
     return formKey.currentState?.saveAndValidate() ?? false;
@@ -71,12 +62,12 @@ class LoginCubit extends Cubit<LoginState> {
       (model) async {
         await _registerSingletons(
           tokensModel: model.data.tokensModel,
-          channelsModel: model.data.channelsModel,
+          credentialsModel: model.data.userCredentialsModel,
         );
-        if (state.rememberMe) {
-          await _saveTokensInfo(model.data.tokensModel);
-          await _saveChannelsCredentials(model.data.channelsModel);
-        }
+
+        await _saveTokensInfo(model.data.tokensModel);
+        await _saveUserCredentials(model.data.userCredentialsModel);
+
         emit(state.copyWith(status: LoginStatus.loginSuccess));
       },
     );
@@ -84,10 +75,10 @@ class LoginCubit extends Cubit<LoginState> {
 
   Future<void> _registerSingletons({
     required TokensModel tokensModel,
-    required ChannelsCredentialsModel channelsModel,
+    required UserCredentialsModel credentialsModel,
   }) async {
-    if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
-      getIt.registerSingleton(channelsModel);
+    if (!getIt.isRegistered<UserCredentialsModel>()) {
+      getIt.registerSingleton(credentialsModel);
     }
     if (!getIt.isRegistered<TokensModel>()) {
       getIt.registerSingleton(tokensModel);
@@ -101,12 +92,12 @@ class LoginCubit extends Cubit<LoginState> {
     );
   }
 
-  Future<void> _saveChannelsCredentials(
-    ChannelsCredentialsModel userModel,
+  Future<void> _saveUserCredentials(
+    UserCredentialsModel credentialsModel,
   ) async {
     await _storage.write(
-      key: EncryptedPreferences.pusher,
-      value: userModel.toJson(),
+      key: EncryptedPreferences.userCredentials,
+      value: credentialsModel.toJson(),
     );
   }
 

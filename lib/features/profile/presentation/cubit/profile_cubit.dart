@@ -17,13 +17,13 @@ class ProfileCubit extends Cubit<ProfileState> {
     final result = await _repository.getUserProfile().run();
     result.fold(
       (failure) async {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             status: ProfileStatus.error,
-            errorMessage: failure.toString(),
+            errorMessage: errorMessage,
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         emit(state.copyWith(status: ProfileStatus.loaded, model: model));

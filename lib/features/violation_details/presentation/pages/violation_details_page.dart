@@ -25,6 +25,7 @@ import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
+import '../../../token_management/token_management.dart';
 import '../../../violations/presentation/cubit/violations_cubit.dart';
 import '../cubit/violation_details_cubit.dart';
 import '../../../../shared/presentation/widgets/custom_app_bar.dart';
@@ -53,7 +54,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
 
   @override
   void dispose() {
-    violationsCubit.getDetectedViolationsApi(context);
+    violationsCubit.init(context);
     super.dispose();
   }
 
@@ -63,28 +64,48 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
-          listener: (context, state) {
-            if (state.status == ViolationDetailsStatus.submitting) {
-              LoadingDialog.show(context);
-            } else if (state.status == ViolationDetailsStatus.submitted) {
-              context.read<ViolationsCubit>().getDetectedViolationsApi(context);
-              context.pop(); // Dismiss LoadingDialog
-              context.pop(); // Close this page
-            } else if (state.status == ViolationDetailsStatus.error) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.error,
-                description: state.errorMessage!,
-              );
-            }
-          },
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<ViolationDetailsCubit, ViolationDetailsState>(
+              listener: (context, state) {
+                if (state.status == ViolationDetailsStatus.submitting) {
+                  LoadingDialog.show(context);
+                } else if (state.status == ViolationDetailsStatus.submitted) {
+                  context.read<ViolationsCubit>().getDetectedViolationsApi(
+                    context,
+                  );
+                  context.pop(); // Dismiss LoadingDialog
+                  context.pop(); // Close this page
+                } else if (state.status == ViolationDetailsStatus.error) {
+                  if (state.errorMessage!.isEmpty) return;
+                  AppToast.show(
+                    context: context,
+                    type: AppToastType.error,
+                    description: state.errorMessage!,
+                  );
+                }
+              },
+            ),
+            BlocListener<TokenManagementCubit, TokenManagementState>(
+              listener: (context, tokenState) {
+                if (tokenState is Authenticated &&
+                    cubit.state.status == ViolationDetailsStatus.error) {
+                  context.pop();
+                  AppToast.show(
+                    context: context,
+                    type: AppToastType.error,
+                    description: AppStrings.tryAgain.tr(),
+                  );
+                }
+              },
+            ),
+          ],
           child: Column(
             children: [
               CustomAppBar(title: AppStrings.violationDetails),
               5.verticalSpace,
               if (videoUrl != null)
-                _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),
+                _VideoPlayer(url: "//${ApiUrls.baseApiUrl}"),
               10.verticalSpace,
               Expanded(child: _buildDetailsScrollView()),
               if (cubit.isViolationPending())
@@ -117,10 +138,13 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
               (isLoading)
                   ? null
                   : () async {
-                    bool authenticated = await cubit.checkLocalAuthentication(
-                      context,
-                      localizedReason: AppStrings.confirmationLocalAuth.tr(),
-                    );
+                    bool authenticated = await context
+                        .read<TokenManagementCubit>()
+                        .checkLocalAuthentication(
+                          context,
+                          localizedReason:
+                              AppStrings.confirmationLocalAuth.tr(),
+                        );
 
                     if (!authenticated) return;
 
@@ -149,10 +173,12 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
               (isLoading)
                   ? null
                   : () async {
-                    bool authenticated = await cubit.checkLocalAuthentication(
-                      context,
-                      localizedReason: AppStrings.denyingLocalAuth.tr(),
-                    );
+                    bool authenticated = await context
+                        .read<TokenManagementCubit>()
+                        .checkLocalAuthentication(
+                          context,
+                          localizedReason: AppStrings.denyingLocalAuth.tr(),
+                        );
 
                     if (!authenticated) return;
 

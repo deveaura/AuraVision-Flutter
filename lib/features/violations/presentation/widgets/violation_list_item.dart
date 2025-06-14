@@ -43,7 +43,7 @@ class _ViolationListItem extends StatelessWidget {
                 context,
               ).colorScheme.onSurface.withValues(alpha: 0.15),
             ),
-            _buildBottomPart(context),
+            Expanded(child: _buildBottomPart(context)),
           ],
         ),
       ),
@@ -138,17 +138,29 @@ class _ViolationListItem extends StatelessWidget {
   Widget _buildHeadersColumn(BuildContext context) {
     return Column(
       children: [
-        Text(
-          "${AppStrings.priority.tr()}:",
-          style: AppStyles.f18w700.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              "${AppStrings.priority.tr()}:",
+              softWrap: false,
+              style: AppStyles.f18w700.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
         20.verticalSpace,
-        Text(
-          "${AppStrings.camera.tr()}:",
-          style: AppStyles.f18w700.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              "${AppStrings.camera.tr()}:",
+              softWrap: false,
+              style: AppStyles.f18w700.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
       ],
@@ -159,20 +171,33 @@ class _ViolationListItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          ViolationTypes.values
-              .firstWhere((element) => element.id == violation.violationTypeId)
-              .priority
-              .name,
-          style: AppStyles.f18w400.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child:
+                Text(
+                  ViolationTypes.values
+                      .firstWhere(
+                        (element) => element.id == violation.violationTypeId,
+                      )
+                      .priority
+                      .name,
+                  style: AppStyles.f18w400.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ).tr(),
           ),
-        ).tr(),
+        ),
         20.verticalSpace,
-        Text(
-          violation.camera!.name,
-          style: AppStyles.f18w400.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              violation.camera!.name,
+              style: AppStyles.f18w400.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
       ],

@@ -19,6 +19,7 @@ import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/image_viewer.dart';
+import '../../../token_management/token_management.dart';
 import '../cubit/create_violation_cubit.dart';
 
 part '../widgets/carousel_item.dart';
@@ -88,43 +89,52 @@ class _CreateViolationPageState extends State<CreateViolationPage> {
   }
 
   Widget _buildConfirmButton(BuildContext context) {
-    final cubit = BlocProvider.of<CreateViolationCubit>(context);
-    return BlocConsumer<CreateViolationCubit, CreateViolationState>(
-      builder: (context, state) {
-        return CustomMaterialButton(
-          onPressed: () async {
-            final result = cubit.validateInput();
-            if (result == null) {
-              final authenticated = await cubit.checkLocalAuthentication(
-                context,
-                localizedReason: AppStrings.confirmationLocalAuth.tr(),
-              );
-              if (!authenticated || !context.mounted) return;
-              cubit.createViolationApi(context);
-            } else if (result.isNotEmpty) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.error,
-                description: result.tr(),
-              );
-              return;
-            }
-          },
-          height: 70.sp,
-          minWidth: 250.sp,
-          fillColor: Theme.of(context).colorScheme.onSurface,
-          label: AppStrings.confirm,
-          labelStyle: AppStyles.f23w700.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          isLoading: state.status == CreateViolationStatus.submitting,
-        );
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, tokenState) {
+        if (tokenState is Authenticated &&
+            cubit.state.status == CreateViolationStatus.error) {
+          cubit.createViolationApi(context);
+        }
       },
-      listenWhen:
-          (_, current) => current.status == CreateViolationStatus.submitted,
-      listener: (context, state) {
-        if (state.status == CreateViolationStatus.submitted) context.pop();
-      },
+      child: BlocConsumer<CreateViolationCubit, CreateViolationState>(
+        builder: (context, state) {
+          return CustomMaterialButton(
+            onPressed: () async {
+              final result = cubit.validateInput();
+              if (result == null) {
+                final authenticated = await context
+                    .read<TokenManagementCubit>()
+                    .checkLocalAuthentication(
+                      context,
+                      localizedReason: AppStrings.confirmationLocalAuth.tr(),
+                    );
+                if (!authenticated || !context.mounted) return;
+                cubit.createViolationApi(context);
+              } else if (result.isNotEmpty) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.error,
+                  description: result.tr(),
+                );
+                return;
+              }
+            },
+            height: 70.sp,
+            minWidth: 250.sp,
+            fillColor: Theme.of(context).colorScheme.onSurface,
+            label: AppStrings.confirm,
+            labelStyle: AppStyles.f23w700.copyWith(
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+            isLoading: state.status == CreateViolationStatus.submitting,
+          );
+        },
+        listenWhen:
+            (_, current) => current.status == CreateViolationStatus.submitted,
+        listener: (context, state) {
+          if (state.status == CreateViolationStatus.submitted) context.pop();
+        },
+      ),
     );
   }
 }

@@ -25,10 +25,21 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   late final LoginCubit cubit;
+
+  final usernameFocus = FocusNode();
+  final passwordFocus = FocusNode();
+
   @override
   void initState() {
     super.initState();
     cubit = BlocProvider.of<LoginCubit>(context);
+  }
+
+  @override
+  void dispose() {
+    usernameFocus.dispose();
+    passwordFocus.dispose();
+    super.dispose();
   }
 
   @override
@@ -123,13 +134,13 @@ class _LoginPageState extends State<LoginPage> {
     return CustomTextFormField(
       label: AppStrings.username,
       prefixIcon: ScalableAsset.person,
-      focusNode: cubit.usernameFocus,
+      focusNode: usernameFocus,
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
       ),
       keyboardType: TextInputType.name,
       onSubmitted: (_) {
-        FocusScope.of(context).requestFocus(cubit.passwordFocus);
+        FocusScope.of(context).requestFocus(passwordFocus);
       },
     );
   }
@@ -138,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
     return CustomTextFormField(
       label: AppStrings.password,
       prefixIcon: ScalableAsset.lock,
-      focusNode: cubit.passwordFocus,
+      focusNode: passwordFocus,
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
       ),

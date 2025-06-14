@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/pusher_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/user_credentials_model.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../data/models/notifications_model.dart';
 import '../../data/repositories/notifications_repository.dart';
@@ -16,9 +16,9 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   NotificationsCubit()
     : violationsChannelName =
-          'private-campusArea.${getIt<ChannelsCredentialsModel>().campusAreaId}',
+          'private-campusArea.${getIt<UserCredentialsModel>().campusAreaId}',
       personalChannelName =
-          'private-user.${getIt<ChannelsCredentialsModel>().userId}',
+          'private-user.${getIt<UserCredentialsModel>().userId}',
       super(NotificationsState());
 
   final scrollController = ScrollController();
@@ -121,13 +121,13 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
     result.fold(
       (failure) async {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             status: NotificationsStatus.error,
-            errorMessage: failure.toString(),
+            errorMessage: errorMessage,
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         emit(
@@ -163,14 +163,14 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
     result.fold(
       (failure) async {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             status: NotificationsStatus.error,
-            errorMessage: failure.toString(),
+            errorMessage: errorMessage,
             model: currentModel, // Keep existing model on error
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         // Combine existing violations with new ones
@@ -220,9 +220,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
             .markNotificationAsRead(id: state.model!.notifications[index].id)
             .run();
 
-    result.fold(
-      (failure) async => await failure.resolveUnauthorizedFailure(context),
-      (notification) {},
-    );
+    result.fold((failure) async => failure.resolve(context), (notification) {});
   }
 }

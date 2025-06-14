@@ -120,6 +120,7 @@ class AppStrings {
   // Error & Status strings
   static const success = "success";
   static const errorOccurred = "errorOccurred";
+  static const tryAgain = "tryAgain";
   static const contactTechnicalSupport = "contactTechnicalSupport";
   static const retry = "retry";
   static const close = "close";

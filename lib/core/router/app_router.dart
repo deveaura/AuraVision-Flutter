@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,7 +12,7 @@ import '../../features/notifications/notifications.dart';
 import '../../features/processed_violations/processed_violations.dart';
 import '../../features/profile/profile.dart';
 import '../../features/settings/settings.dart';
-import '../../features/splash_screen/splash_screen.dart';
+import '../../features/token_management/token_management.dart';
 import '../../features/violation_details/violation_details.dart';
 import '../../shared/data/models/violation_model.dart';
 import '../../features/violations/violations.dart';
@@ -21,17 +22,17 @@ import '../constants/app_routes.dart';
 import '../utilities/transition_factory.dart';
 
 class AppRouter {
+  static final rootNavKey = GlobalKey<NavigatorState>();
+
   static final goRouter = GoRouter(
+    navigatorKey: rootNavKey,
     initialLocation: '/${AppRoutes.splashScreen}',
     routes: <RouteBase>[
       GoRoute(
         path: '/${AppRoutes.splashScreen}',
         name: AppRoutes.splashScreen,
         builder: (context, state) {
-          return BlocProvider(
-            create: (context) => SplashCubit(),
-            child: const SplashScreenPage(),
-          );
+          return const TokenManagementWidget();
         },
       ),
       GoRoute(
@@ -156,23 +157,5 @@ class AppRouter {
         },
       ),
     ],
-    // redirect: (context, state) {
-    //   final isLoggedIn =
-    //       _pref.getString(AppPreferences.token)?.isNotEmpty ?? false;
-    //   final isLoggingIn = state.uri == Uri.parse('/login');
-
-    //   // If not logged in and not on login page, redirect to login
-    //   if (!isLoggedIn && !isLoggingIn) {
-    //     return '/${AppRoutes.login}';
-    //   }
-
-    //   // If logged in and on login page, redirect to home
-    //   if (isLoggedIn && isLoggingIn) {
-    //     return '/';
-    //   }
-
-    //   // Allow the routing to continue
-    //   return null;
-    // },
   );
 }

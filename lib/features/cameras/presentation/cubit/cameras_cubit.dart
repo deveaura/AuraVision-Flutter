@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/cameras_by_campus_model.dart';
-import '../../data/repositories/cameras_repositories.dart';
+import '../../data/repositories/cameras_repository.dart';
 
 part 'cameras_state.dart';
 
@@ -39,15 +39,15 @@ class CamerasCubit extends Cubit<CamerasState> {
 
     result.fold(
       (failure) async {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             status: CamerasStatus.error,
-            errorMessage: failure.toString(),
+            errorMessage: errorMessage,
             activeFloorFilter: state.activeFloorFilter,
             activeSearch: state.activeSearch,
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         final combinedModel =

@@ -15,6 +15,7 @@ import '../../../../shared/data/models/violation_model.dart';
 import '../../../../shared/data/models/violation_types_enum.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../token_management/token_management.dart';
 import '../cubit/violations_cubit.dart';
 
 part '../widgets/violation_list_item.dart';
@@ -34,7 +35,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
     super.initState();
     _cubit = context.read<ViolationsCubit>();
     _cubit.subscribeToViolationsChannel();
-    _cubit.getDetectedViolationsApi(context);
+    _cubit.init(context);
   }
 
   @override
@@ -45,16 +46,24 @@ class _ViolationsPageState extends State<ViolationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: AlignmentDirectional.bottomEnd,
-      children: [
-        _buildPageContent(),
-        PositionedDirectional(
-          end: 15.w,
-          bottom: 20.h,
-          child: _buildCreateViolationButton(context),
-        ),
-      ],
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            _cubit.state.status == ViolationsStatus.error) {
+          _cubit.init(context);
+        }
+      },
+      child: Stack(
+        alignment: AlignmentDirectional.bottomEnd,
+        children: [
+          _buildPageContent(),
+          PositionedDirectional(
+            end: 15.w,
+            bottom: 20.h,
+            child: _buildCreateViolationButton(context),
+          ),
+        ],
+      ),
     );
   }
 

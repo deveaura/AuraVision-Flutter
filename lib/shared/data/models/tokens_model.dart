@@ -45,4 +45,8 @@ class TokensModel {
     "access_token_expires_at": accessTokenExpiresAt.toIso8601String(),
     "refresh_token_expires_at": refreshTokenExpiresAt?.toIso8601String(),
   };
+
+  bool doesRefreshTokenExist() {
+    return (refreshToken != null && refreshTokenExpiresAt != null);
+  }
 }

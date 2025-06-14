@@ -14,6 +14,9 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
 
   final _repository = ProcessedViolationsRepository();
 
+  /// Call this on page init:
+  void initialize(BuildContext context) => load(context, loadMore: false);
+
   /// Unified load method: if [loadMore] is false, resets to page 1; otherwise appends.
   Future<void> load(BuildContext context, {bool loadMore = false}) async {
     if (loadMore && state.model?.nextPageUrl == null) return;
@@ -43,15 +46,15 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
 
     result.fold(
       (failure) async {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             status: ProcessedViolationsStatus.error,
-            errorMessage: failure.toString(),
+            errorMessage: errorMessage,
             activeTypeFilter: state.activeTypeFilter,
             activeTimeFilter: state.activeTimeFilter,
           ),
         );
-        await failure.resolveUnauthorizedFailure(context);
       },
       (model) {
         final combinedModel =
@@ -72,9 +75,6 @@ class ProcessedViolationsCubit extends Cubit<ProcessedViolationsState> {
       },
     );
   }
-
-  /// Call this on page init:
-  void initialize(BuildContext context) => load(context, loadMore: false);
 
   /// Push new filters and reload from scratch
   Future<void> applyFilters(

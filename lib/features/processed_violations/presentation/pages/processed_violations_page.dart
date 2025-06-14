@@ -18,6 +18,7 @@ import '../../../../shared/data/models/violation_model.dart';
 import '../../../../shared/data/models/violation_types_enum.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../token_management/token_management.dart';
 import '../cubit/processed_violations_cubit.dart';
 
 part '../widgets/list_item.dart';
@@ -67,44 +68,54 @@ class _ProcessedViolationsPageState extends State<ProcessedViolationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _ViolationsFilter(),
-        Expanded(
-          child:
-              BlocBuilder<ProcessedViolationsCubit, ProcessedViolationsState>(
-                builder: (context, state) {
-                  if (state.status == ProcessedViolationsStatus.loading) {
-                    return LoadingDialog();
-                  } else if (state.status == ProcessedViolationsStatus.error) {
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, tokenState) {
+        if (tokenState is Authenticated &&
+            cubit.state.status == ProcessedViolationsStatus.error) {
+          cubit.initialize(context);
+        }
+      },
+      child: Column(
+        children: [
+          _ViolationsFilter(),
+          Expanded(
+            child: BlocBuilder<
+              ProcessedViolationsCubit,
+              ProcessedViolationsState
+            >(
+              builder: (context, state) {
+                if (state.status == ProcessedViolationsStatus.loading) {
+                  return LoadingDialog();
+                } else if (state.status == ProcessedViolationsStatus.error) {
+                  return Center(
+                    child:
+                        Text(
+                          AppStrings.somethingWentWrong,
+                          style: AppStyles.f20w400.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ).tr(),
+                  );
+                } else {
+                  if (state.model!.violations.isEmpty) {
                     return Center(
                       child:
                           Text(
-                            AppStrings.somethingWentWrong,
+                            AppStrings.nothingToShow,
                             style: AppStyles.f20w400.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ).tr(),
                     );
                   } else {
-                    if (state.model!.violations.isEmpty) {
-                      return Center(
-                        child:
-                            Text(
-                              AppStrings.nothingToShow,
-                              style: AppStyles.f20w400.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                            ).tr(),
-                      );
-                    } else {
-                      return _buildPageContent(state);
-                    }
+                    return _buildPageContent(state);
                   }
-                },
-              ),
-        ),
-      ],
+                }
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -15,22 +15,27 @@ class FadeShaderMask extends StatelessWidget {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: Directionality.of(context),
-      child: ShaderMask(
-        shaderCallback: (bounds) {
-          return _DirectionalLinearGradient(
-            context,
-            begin: AlignmentDirectional.center,
-            end:
-                (scrollDirection == Axis.vertical)
-                    ? AlignmentDirectional.bottomCenter
-                    : AlignmentDirectional.centerEnd,
-            tileMode: tileMode,
-            colors: [Colors.transparent, Theme.of(context).colorScheme.surface],
-            stops: [0.8, 1.0],
-          ).createShader(bounds);
-        },
-        blendMode: BlendMode.dstOut,
-        child: child,
+      child: ClipRect(
+        child: ShaderMask(
+          blendMode: BlendMode.dstOut,
+          shaderCallback: (bounds) {
+            return _DirectionalLinearGradient(
+              context,
+              begin: AlignmentDirectional.center,
+              end:
+                  (scrollDirection == Axis.vertical)
+                      ? AlignmentDirectional.bottomCenter
+                      : AlignmentDirectional.centerEnd,
+              tileMode: tileMode,
+              colors: [
+                Colors.transparent,
+                Theme.of(context).colorScheme.surface,
+              ],
+              stops: [0.8, 1.0],
+            ).createShader(bounds);
+          },
+          child: child,
+        ),
       ),
     );
   }

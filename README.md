@@ -31,10 +31,16 @@ A Flutter-based mobile application for security agents to monitor university cam
 
 ## Building the App
 
-To build the app for Android:
+To build the app for Android for all versions (arm, arm64, x86_64):
 
 ```bash
 flutter build apk --release
+```
+
+To build the app for Android only for "arm64" systems (a good option for reducing the final APK size):
+
+```bash
+flutter build apk --target-platform android-arm64 --split-per-abi
 ```
 
 The built APK will be located in `build/app/outputs/flutter-apk/app-release.apk`.

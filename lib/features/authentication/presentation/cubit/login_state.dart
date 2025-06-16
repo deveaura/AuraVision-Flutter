@@ -7,6 +7,9 @@ enum LoginStatus {
   loginSuccess,
   sendingFcmToken,
   fcmTokenSent,
+  exchangingKey,
+  keyExchanged,
+  keyExchangeFailed,
   error,
 }
 

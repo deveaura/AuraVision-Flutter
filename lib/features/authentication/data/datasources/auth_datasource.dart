@@ -6,6 +6,7 @@ import '../../../../core/constants/api_urls.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/tokens_model.dart';
+import '../models/key_exchange_model.dart';
 import '../models/login_model.dart';
 
 class AuthDatasource {
@@ -24,6 +25,15 @@ class AuthDatasource {
       }),
     );
     return LoginModel.fromMap(result.data);
+  }
+
+  Future<KeyExchangeModel> keyExchange(String publicKey) async {
+    final result = await ApiService.post(
+      url: ApiUrls.keyExchange,
+      authToken: getIt.get<TokensModel>().accessToken,
+      data: {"public_key": publicKey},
+    );
+    return KeyExchangeModel.fromMap(result.data['data']);
   }
 
   Future<void> sendFcmToken(String fcmToken) async {

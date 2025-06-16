@@ -13,6 +13,7 @@ import 'app.dart';
 import 'core/constants/api_urls.dart';
 import 'core/constants/app_locals.dart';
 import 'core/constants/app_preferences.dart';
+import 'core/services/encryption_service.dart';
 import 'core/services/notifications_service.dart';
 import 'core/services/pusher_service.dart';
 import 'core/utilities/globals.dart';
@@ -53,6 +54,9 @@ Future<void> initSingletons() async {
         ),
       ),
     );
+  }
+  if (!getIt.isRegistered<EncryptionService>()) {
+    getIt.registerSingleton(EncryptionService());
   }
   if (!getIt.isRegistered<NotificationsService>()) {
     getIt.registerSingletonAsync(() async => await NotificationsService.init());

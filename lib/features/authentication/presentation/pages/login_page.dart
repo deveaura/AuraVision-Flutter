@@ -14,6 +14,7 @@ import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
+import '../../../token_management/token_management.dart';
 import '../../authentication.dart';
 
 class LoginPage extends StatefulWidget {
@@ -178,19 +179,20 @@ class _LoginPageState extends State<LoginPage> {
           labelStyle: AppStyles.f23w700.copyWith(
             color: Theme.of(context).colorScheme.surface,
           ),
-          isLoading: (state.status == LoginStatus.sendingLoginRequest),
+          isLoading: [
+            LoginStatus.sendingLoginRequest,
+            LoginStatus.sendingFcmToken,
+            LoginStatus.exchangingKey,
+          ].contains(state.status),
         );
       },
-      listenWhen:
-          (_, current) => current.isAnyOf([
-            (state) => state.status == LoginStatus.error,
-            (state) => state.status == LoginStatus.loginSuccess,
-            (state) => state.status == LoginStatus.fcmTokenSent,
-          ]),
-      listener: (context, state) async {
+      listener: (context, state) {
         if (state.status == LoginStatus.loginSuccess) {
-          await Future.delayed(const Duration(milliseconds: 300));
-          await cubit.sendFcmTokenApi();
+          cubit.keyExchangeApi();
+        } else if (state.status == LoginStatus.keyExchanged) {
+          cubit.sendFcmTokenApi();
+        } else if (state.status == LoginStatus.keyExchangeFailed) {
+          context.read<TokenManagementCubit>().destroySession();
         } else if (state.status == LoginStatus.fcmTokenSent) {
           context.goNamed(AppRoutes.home);
         } else if (state.status == LoginStatus.error) {

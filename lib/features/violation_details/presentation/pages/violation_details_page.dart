@@ -105,7 +105,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
               CustomAppBar(title: AppStrings.violationDetails),
               5.verticalSpace,
               if (videoUrl != null)
-                _VideoPlayer(url: "//${ApiUrls.baseApiUrl}"),
+                _VideoPlayer(url: "${ApiUrls.baseApiUrl}$videoUrl"),
               10.verticalSpace,
               Expanded(child: _buildDetailsScrollView()),
               if (cubit.isViolationPending())

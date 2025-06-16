@@ -1,3 +1,4 @@
+import 'package:basic_utils/basic_utils.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/services/encryption_service.dart';
 import '../../../../core/services/notifications_service.dart';
 import '../../../../core/utilities/failure.dart';
 import '../../../../core/utilities/globals.dart';
@@ -98,6 +100,34 @@ class LoginCubit extends Cubit<LoginState> {
     await _storage.write(
       key: EncryptedPreferences.userCredentials,
       value: credentialsModel.toJson(),
+    );
+  }
+
+  Future<void> keyExchangeApi() async {
+    emit(state.copyWith(status: LoginStatus.exchangingKey));
+
+    final encryptionService = getIt.get<EncryptionService>();
+    final pair = await encryptionService.getOrGenerateRSAKeyPair();
+    final publicKeyPem = CryptoUtils.encodeRSAPublicKeyToPem(pair.publicKey);
+
+    final result = await _repository.keyExchange(publicKey: publicKeyPem).run();
+    result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            status: LoginStatus.keyExchangeFailed,
+            message: failure.toString(),
+          ),
+        );
+      },
+      (model) async {
+        final aesKey = await encryptionService.decryptAESKey(
+          model.encryptedAesKey,
+          pair.privateKey,
+        );
+        await encryptionService.storeAESKey(aesKey);
+        emit(state.copyWith(status: LoginStatus.keyExchanged));
+      },
     );
   }
 

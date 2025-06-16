@@ -9,6 +9,7 @@ class ApiUrls {
   // Login page
   static const login = "/api/users/auth/login";
   static const sendFcmToken = "/api/users/auth/fcm-token";
+  static const keyExchange = "/api/users/auth/key-exchange";
 
   // Settings page
   static const logout = "/api/users/auth/logout";

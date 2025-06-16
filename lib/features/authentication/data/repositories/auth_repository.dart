@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/utilities/failure.dart';
 import '../datasources/auth_datasource.dart';
+import '../models/key_exchange_model.dart';
 import '../models/login_model.dart';
 
 class AuthRepository {
@@ -17,6 +18,22 @@ class AuthRepository {
     return TaskEither.tryCatch(
       () async {
         return await _datasource.login(username, password, rememberMe);
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
+
+  TaskEither<Failure, KeyExchangeModel> keyExchange({
+    required String publicKey,
+  }) {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.keyExchange(publicKey);
       },
       (error, stackTrace) {
         if (error is! DioException) {
